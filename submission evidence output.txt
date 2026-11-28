@@ -1,0 +1,211 @@
+PS C:\Users\momin\OneDrive\Desktop\AIPT2026\AI-Bootcamp-Projects\Week 6 labs\news-summarizer> python main.py(C:\Users\momin\anaconda3\Scripts\activate) ; (conda activate base)
+✓ Configuration validated for development environment
+================================================================================
+NEWS SUMMARIZER - Multi-Provider Edition
+================================================================================
+
+Enter news category (technology/business/health/general): technology
+How many articles to process? (1-10): 5
+Use async processing? (y/n): y
+
+Fetching 5 articles from category: technology
+✓ Fetched 5 articles from News API
+
+Processing 5 articles concurrently...
+
+Processing: I found the 21 best Black Friday laptop computer deals after...
+  → Summarizing with OpenAI...
+
+Processing: First Unofficial GTA 6 PC Port Available for Download - DSOG...
+
+Processing: Wordle today: The answer and hints for November 27, 2026 - M...  → Summarizing with OpenAI...
+
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: The 50+ Best Apple Black Friday Deals on AirPods, iPads, Mac...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: This New Ford Mustang Wants To Be A Classic Eleanor - CarSco...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+  ✓ Sentiment analyzed
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. I found the 21 best Black Friday laptop computer deals after 13 years of testing - CNN
+   Source: CNN | Published: 2026-11-27T08:30:00Z
+   URL: https://www.cnn.com/cnn-underscored/deals/black-friday-laptop-computer-deals-2026-11-27
+
+   SUMMARY:
+   A CNN PC expert has identified the top 21 Black Friday laptop and desktop deals after 13 years of testing, aimed at making computers more affordable amid rising prices. The article highlights various discounts available during the Black Friday shopping event, encouraging readers to explore a comprehensive guide for additional deals.
+
+   SENTIMENT:
+   Overall sentiment: Positive (85% confidence).  
+Key emotional tone: Helpful and encouraging.  
+
+The text conveys a positive sentiment by emphasizing affordability, expert guidance, and the availability of deals, which are framed as beneficial to readers. The tone is supportive, aiming to assist consumers in navigating Black Friday discounts.
+
+----------------------------------------------------------------------------
+
+2. First Unofficial GTA 6 PC Port Available for Download - DSOGaming
+   Source: DSOGaming | Published: 2026-11-27T08:17:03Z
+   URL: https://www.dsogaming.com/news/first-unofficial-gta-6-pc-port-available-for-download/
+
+   SUMMARY:
+   An unofficial PC port of Grand Theft Auto VI has been released for download, providing eager fans with an early chance to experience the highly anticipated game. While the port is not officially sanctioned, it has generated buzz in the gaming community, highlighting the ongoing demand for GTA VI. Players should exercise caution, as using unofficial ports can come with risks, including potential security issues.
+
+   SENTIMENT:
+   Overall sentiment: Neutral (60% confidence). The text presents a balanced view, acknowledging both the excitement around the unofficial release and the potential risks involved. Key emotional tone: Cautious anticipation.
+
+----------------------------------------------------------------------------
+
+3. Wordle today: The answer and hints for November 27, 2026 - Mashable
+   Source: Mashable | Published: 2026-11-27T05:22:28Z
+   URL: https://mashable.com/entertainment/wordle-today-answer-november-27-2026
+
+   SUMMARY:
+   The article provides tips and hints for solving "Wordle" puzzle #1987 for November 27, 2026. It aims to assist players in uncovering the correct word through various strategies and suggestions.
+
+   SENTIMENT:
+   Overall sentiment: Neutral (75% confidence). The text is informative and objective, focusing on providing assistance without expressing personal opinions or emotions. Key emotional tone: Practical and helpful.
+
+----------------------------------------------------------------------------
+
+4. The 50+ Best Apple Black Friday Deals on AirPods, iPads, MacBooks, and More - MacRumors
+   Source: MacRumors | Published: 2026-11-26T21:19:53Z
+   URL: https://www.macrumors.com/2026/11/26/50-best-apple-black-friday-deals/
+
+   SUMMARY:
+   MacRumors highlights the best Black Friday deals on Apple products, including significant discounts on AirPods, iPads, MacBooks, and Apple Watches. This year's sales offer a great opportunity for shoppers to find deals on popular items online.
+
+   SENTIMENT:
+   Overall sentiment: Positive (95% confidence).  
+Key emotional tone: Enthusiastic.  
+
+The text emphasizes "best deals," "significant discounts," and a "great opportunity," conveying excitement and encouragement for shoppers, clearly leaning positive.
+
+----------------------------------------------------------------------------
+
+5. This New Ford Mustang Wants To Be A Classic Eleanor - CarScoops
+   Source: CarScoops | Published: 2026-11-26T21:00:00Z
+   URL: https://www.carscoops.com/2323430/elanor-mustang-vintage-modern/
+
+   SUMMARY:
+   The latest Ford Mustang has been updated with a retro modern design, featuring several carbon fiber elements, aiming to evoke the classic Eleanor look. This trend of high-end restomodding has gained popularity, as firms like Singer enhance original designs while preserving their essence. The new Mustang seeks to appeal to enthusiasts by blending nostalgia with modern performance features.
+
+   SENTIMENT:
+   Overall sentiment: Positive (85% confidence).  
+Key emotional tone: Enthusiastic.  
+
+The text highlights positive aspects like the retro-modern design, carbon fiber elements, and blending nostalgia with modern performance, reflecting admiration for the Mustang's updates and the restomodding trend.
+
+----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 10
+Total estimated cost: $0.0041
+Total tokens: 1,533.0
+  Input: 997.0
+  Output: 536.0
+Average cost per request: $0.000406
+================================================================================
+
+✓ Processing complete!
+PS C:\Users\momin\OneDrive\Desktop\AIPT2026\AI-Bootcamp-Projects\Week 6 labs\news-summarizer> 
+
+
+
+PS C:\Users\momin\OneDrive\Desktop\AIPT2026\AI-Bootcamp-Projects\Week 6 labs\news-summarizer> (C:\Users\momin\anaconda3\Scripts\activate) ; (conda activate base)
+PS C:\Users\momin\OneDrive\Desktop\AIPT2026\AI-Bootcamp-Projects\Week 6 labs\news-summarizer> pytest test_summarizer.py -v
+==================================== test session starts =====================================
+platform win32 -- Python 3.14.6, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\momin\anaconda3\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\momin\OneDrive\Desktop\AIPT2026\AI-Bootcamp-Projects\Week 6 labs\news-summarizer
+plugins: anyio-4.12.1
+collected 7 items                                                                             
+
+test_summarizer.py::TestCostTracker::test_track_request PASSED                          [ 14%]
+test_summarizer.py::TestCostTracker::test_get_summary PASSED                            [ 28%]
+test_summarizer.py::TestCostTracker::test_budget_check PASSED                           [ 42%]
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines PASSED                        [ 57%]
+test_summarizer.py::TestLLMProviders::test_ask_openai PASSED                            [ 71%]
+test_summarizer.py::TestNewsSummarizer::test_initialization PASSED                      [ 85%]
+test_summarizer.py::TestNewsSummarizer::test_summarize_article PASSED                   [100%]
+
+====================================== warnings summary ======================================
+test_summarizer.py::TestLLMProviders::test_ask_openai
+test_summarizer.py::TestNewsSummarizer::test_initialization
+test_summarizer.py::TestNewsSummarizer::test_summarize_article
+  C:\Users\momin\anaconda3\Lib\site-packages\cohere\client.py:43: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(method):
+
+test_summarizer.py::TestLLMProviders::test_ask_openai
+test_summarizer.py::TestLLMProviders::test_ask_openai
+test_summarizer.py::TestNewsSummarizer::test_initialization
+test_summarizer.py::TestNewsSummarizer::test_initialization
+test_summarizer.py::TestNewsSummarizer::test_summarize_article
+test_summarizer.py::TestNewsSummarizer::test_summarize_article
+  C:\Users\momin\anaconda3\Lib\site-packages\cohere\client.py:114: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== 7 passed, 9 warnings in 8.43s ================================
+PS C:\Users\momin\OneDrive\Desktop\AIPT2026\AI-Bootcamp-Projects\Week 6 labs\news-summarizer> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

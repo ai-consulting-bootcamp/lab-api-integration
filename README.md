@@ -1,23 +1,163 @@
-# Two brains, zero single point of failure
+# News Summarizer
 
-**Track:** Module 2 — API integration · **When:** Week 3, Day 2 · **Status:** Required
+An automated news summarization pipeline that retrieves technology headlines, creates AI summaries, analyzes sentiment, and reports estimated usage costs.
 
-This repository contains everything you need for this lab.
+## Features
 
-## Files
+| Feature | Description |
+| --- | --- |
+| News retrieval | Fetches technology headlines from NewsAPI. |
+| Summarization | Generates concise article summaries with OpenAI. |
+| Sentiment analysis | Analyzes summary sentiment with Cohere. |
+| Provider fallback | Attempts a secondary provider when the primary provider fails. |
+| Cost tracking | Records token usage and estimates LLM request costs. |
+| Budget checks | Warns when usage approaches the configured budget. |
+| Unit testing | Tests application logic with mocked external services. |
 
-- [`instructions.md`](./instructions.md) — the lab instructions
-- [`rubric.md`](./rubric.md) — how your submission is graded; this is what the AI reviewer checks your PR against
+## Requirements
 
-## How to complete this lab
+- Python 3.10 or newer
+- OpenAI API key
+- Cohere API key
+- NewsAPI key
 
-1. **Fork** this repository.
-2. Do the work described in `instructions.md`, committing to your fork.
-3. Open a **pull request** back into this repository.
-4. You'll receive **AI feedback** on your PR based on `rubric.md`. Address any blocking feedback and push updates to the same PR.
+## Setup
 
-## Submission hygiene
+Open a terminal in this directory:
 
-- Keep this repository scoped to this lab only — no unrelated projects or personal files.
-- Use clear, descriptive filenames.
-- Remove secrets, API keys, and tokens before committing.
+```text
+Week 6 labs/news-summarizer
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Create a local `.env` file in the project directory:
+
+```env
+OPENAI_API_KEY=your_openai_api_key
+COHERE_API_KEY=your_cohere_api_key
+NEWS_API_KEY=your_newsapi_key
+ENVIRONMENT=development
+DAILY_BUDGET=5.00
+REQUEST_TIMEOUT=30
+MAX_RETRIES=3
+```
+
+Never commit `.env` because it contains private API credentials.
+
+## Run the Application
+
+```bash
+python main.py
+```
+
+The application will fetch technology articles, generate summaries, analyze sentiment, and print a news and cost report.
+
+## Run the Tests
+
+```bash
+pytest -q
+```
+
+The unit tests mock external API calls. They test application behavior without making live NewsAPI, OpenAI, or Cohere requests.
+
+## Example Output
+
+```text
+Fetching news articles...
+Fetched 2 articles from News API
+
+Processing: Example technology headline...
+Summary generated
+Sentiment analyzed
+
+NEWS SUMMARY REPORT
+Total requests: 4
+Total estimated cost: $0.0016
+Total tokens: 607
+Average cost per request: $0.000400
+```
+
+The article titles, summaries, token counts, and costs vary between runs.
+
+## Cost Analysis
+
+The application records input tokens, output tokens, request count, and estimated cost for each LLM request.
+
+Example integration run:
+
+| Metric | Result |
+| --- | ---: |
+| Total LLM requests | 4 |
+| Total tokens | 607 |
+| Estimated total cost | $0.0016 |
+| Average cost per request | $0.000400 |
+
+### Cost limitations
+
+- The cost tracker resets when the application restarts.
+- The budget check is not a guaranteed spending ceiling because the final request cost is known only after the provider responds.
+- Costs are estimates based on configured model pricing.
+- Provider pricing and model availability should be verified before production use.
+
+## Project Structure
+
+```text
+news-summarizer/
+├── main.py                         # Application entry point
+├── config.py                       # Environment variables and settings
+├── news_api.py                     # NewsAPI wrapper
+├── llm_providers.py                # OpenAI, Cohere, fallback, and cost logic
+├── summarizer.py                   # Summary and sentiment workflow
+├── test_summarizer.py              # Unit tests
+├── requirements.txt                # Python dependencies
+├── Readme.md                       # Project documentation
+├── main_app_results.png            # Application-run evidence
+├── pytest_results.png              # Test-result evidence
+├── submission evidence output.txt  # Captured output
+├── .gitignore                      # Ignored files and secrets
+└── .env                            # Local credentials; not committed
+```
+
+The `__pycache__` and `.pytest_cache` folders are generated automatically and are not application source files.
+
+## Design Decisions
+
+- Cohere is used instead of the instructor's Anthropic implementation.
+- Provider-reported token usage is used for cost estimation.
+- Missing article content is handled defensively.
+- Articles are processed sequentially in the current summarizer workflow.
+- Sentiment confidence is generated by the LLM and is not independently validated.
+
+## Known Limitations
+
+- Broad provider errors may trigger fallback for errors that require investigation, such as authentication or programming errors.
+- A failed NewsAPI request can be difficult to distinguish from a successful request that returns no articles because the wrapper returns an empty list.
+- Configuration validation during import can make isolated unit testing dependent on environment variables.
+- Asynchronous processing and additional concurrency improvements are future work.
+
+## Lab Reflection
+
+The required reflective paragraph belongs in `lab_proof.md` at the repository root. It is intentionally not included in this README.
