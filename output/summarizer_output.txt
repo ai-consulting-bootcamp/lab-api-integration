@@ -1,0 +1,45 @@
+✓ Configuration validated for development environment
+Fetching news articles...
+✓ Fetched 2 articles from News API
+
+Processing 2 articles...
+
+Processing: I found the 21 best Black Friday laptop computer deals after...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Anthropic...
+  ✓ Sentiment analyzed
+
+Processing: First Unofficial GTA 6 PC Port Available for Download - DSOG...
+✗ Failed to process article: 'NoneType' object is not subscriptable
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. I found the 21 best Black Friday laptop computer deals after 13 years of testing - CNN
+   Source: CNN | Published: 2026-11-27T08:30:00Z
+   URL: https://www.cnn.com/cnn-underscored/deals/black-friday-laptop-computer-deals-2026-11-27
+
+   SUMMARY:
+   CNN highlights the top 21 Black Friday laptop and desktop deals identified by a PC expert after 13 years of testing, aimed at making computers more affordable amidst rising prices. The article emphasizes the significant discounts available during the holiday shopping event and encourages readers to explore more deals on CNN Underscored’s Black Friday guide.
+
+   SENTIMENT:
+   **Overall sentiment:** Positive (mildly), with a promotional slant.
+
+**Confidence:** 80%
+
+**Key emotional tone:** Helpful and enthusiastic, built on expert credibility ("13 years of testing"), savings appeal ("significant discounts"), and urgency around holiday shopping. The mention of "rising prices" adds slight concern, but the text frames it as a problem the deals solve.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 2
+Total cost: $0.0018
+Total tokens: 521
+  Input: 319
+  Output: 202
+Average cost per request: $0.000914
+================================================================================

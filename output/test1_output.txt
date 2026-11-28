@@ -1,0 +1,68 @@
+✓ Configuration validated for development environment
+[1m============================= test session starts ==============================[0m
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/cnuchoa/Desktop/AI Consulting/lab-api-integration/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/cnuchoa/Desktop/AI Consulting/lab-api-integration/news-summarizer
+plugins: platformdirs-4.14.9, anyio-4.16.0
+[1mcollecting ... [0mcollected 8 items
+
+test_summarizer.py::TestCostTracker::test_track_request [32mPASSED[0m[33m           [ 12%][0m
+test_summarizer.py::TestCostTracker::test_get_summary [32mPASSED[0m[33m             [ 25%][0m
+test_summarizer.py::TestCostTracker::test_budget_check [32mPASSED[0m[33m            [ 37%][0m
+test_summarizer.py::TestTokenCounting::test_count_tokens [32mPASSED[0m[33m          [ 50%][0m
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines [32mPASSED[0m[33m         [ 62%][0m
+test_summarizer.py::TestLLMProviders::test_ask_openai [31mFAILED[0m[31m             [ 75%][0m
+test_summarizer.py::TestNewsSummarizer::test_initialization [32mPASSED[0m[31m       [ 87%][0m
+test_summarizer.py::TestNewsSummarizer::test_summarize_article [32mPASSED[0m[31m    [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_______________________ TestLLMProviders.test_ask_openai _______________________[0m
+
+self = <test_summarizer.TestLLMProviders object at 0x112bacb90>
+mock_openai_class = <MagicMock name='OpenAI' id='4609367680'>
+
+    [0m[37m@patch[39;49;00m([33m'[39;49;00m[33mllm_providers.OpenAI[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_ask_openai[39;49;00m([96mself[39;49;00m, mock_openai_class):[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Test OpenAI integration."""[39;49;00m[90m[39;49;00m
+        [90m# Mock OpenAI client[39;49;00m[90m[39;49;00m
+        mock_client = Mock()[90m[39;49;00m
+        mock_response = Mock()[90m[39;49;00m
+        mock_response.choices = [Mock(message=Mock(content=[33m"[39;49;00m[33mTest response[39;49;00m[33m"[39;49;00m))][90m[39;49;00m
+        mock_client.chat.completions.create.return_value = mock_response[90m[39;49;00m
+        mock_openai_class.return_value = mock_client[90m[39;49;00m
+    [90m[39;49;00m
+        providers = LLMProviders()[90m[39;49;00m
+        providers.openai_client = mock_client[90m[39;49;00m
+    [90m[39;49;00m
+>       response = providers.ask_openai([33m"[39;49;00m[33mTest prompt[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[90m[39;49;00m
+
+[1m[31mtest_summarizer.py[0m:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mllm_providers.py[0m:119: in ask_openai
+    [0mcost = [96mself[39;49;00m.cost_tracker.track_request([33m"[39;49;00m[33mopenai[39;49;00m[33m"[39;49;00m, model, input_tokens, output_tokens)[90m[39;49;00m
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[90m[39;49;00m
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <llm_providers.CostTracker object at 0x112c67a80>, provider = 'openai'
+model = 'gpt-4o-mini'
+input_tokens = <Mock name='OpenAI().chat.completions.create().usage.prompt_tokens' id='4609728800'>
+output_tokens = <Mock name='OpenAI().chat.completions.create().usage.completion_tokens' id='4609729136'>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtrack_request[39;49;00m([96mself[39;49;00m, provider, model, input_tokens, output_tokens):[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Track a single request."""[39;49;00m[90m[39;49;00m
+        pricing = PRICING.get(model, {[33m"[39;49;00m[33minput[39;49;00m[33m"[39;49;00m: [94m3.0[39;49;00m, [33m"[39;49;00m[33moutput[39;49;00m[33m"[39;49;00m: [94m15.0[39;49;00m})[90m[39;49;00m
+>       input_cost = (input_tokens / [94m1_000_000[39;49;00m) * pricing[[33m"[39;49;00m[33minput[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+                      ^^^^^^^^^^^^^^^^^^^^^^^^[90m[39;49;00m
+[1m[31mE       TypeError: unsupported operand type(s) for /: 'Mock' and 'int'[0m
+
+[1m[31mllm_providers.py[0m:26: TypeError
+[33m=============================== warnings summary ===============================[0m
+../.venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1507
+  /Users/cnuchoa/Desktop/AI Consulting/lab-api-integration/.venv/lib/python3.14/site-packages/_pytest/config/__init__.py:1507: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio
+    self._mark_plugins_for_rewrite(hook, disable_autoload)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m test_summarizer.py::[1mTestLLMProviders::test_ask_openai[0m - TypeError: unsupported operand type(s) for /: 'Mock' and 'int'
+[31m==================== [31m[1m1 failed[0m, [32m7 passed[0m, [33m1 warning[0m[31m in 0.29s[0m[31m ====================[0m
