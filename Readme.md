@@ -1,180 +1,163 @@
 # News Summarizer
 
-## Project Overview
+An automated news summarization pipeline that retrieves technology headlines, creates AI summaries, analyzes sentiment, and reports estimated usage costs.
 
-An automated news summarizer that retrieves news articles, generates AI summaries and performs sentiment analysis using multiple LLM providers.
+## Features
 
-## Part 1: Configuration
+| Feature | Description |
+| --- | --- |
+| News retrieval | Fetches technology headlines from NewsAPI. |
+| Summarization | Generates concise article summaries with OpenAI. |
+| Sentiment analysis | Analyzes summary sentiment with Cohere. |
+| Provider fallback | Attempts a secondary provider when the primary provider fails. |
+| Cost tracking | Records token usage and estimates LLM request costs. |
+| Budget checks | Warns when usage approaches the configured budget. |
+| Unit testing | Tests application logic with mocked external services. |
 
-- Configured OpenAI, Cohere and NewsAPI.
-- Replaced Anthropic with Cohere.
-- Stored API keys securely in `.env` and excluded them from Git.
-- Centralized application settings in `config.py`.
+## Requirements
 
-## Part 2: NewsAPI Integration
+- Python 3.10 or newer
+- OpenAI API key
+- Cohere API key
+- NewsAPI key
 
-- Created a reusable API wrapper.
-- Implemented rate limiting and request error handling.
-- Standardized retrieved article data.
-- Successfully retrieved three technology news articles.
+## Setup
 
-### Limitations
+Open a terminal in this directory:
 
-- Failed requests are not automatically retried.
-- Rate limiting and error handling have not been independently tested.
+```text
+Week 6 labs/news-summarizer
+```
 
-## Part 3: LLM Provider Integration
+Create and activate a virtual environment:
 
-### Design Decisions
+```bash
+python -m venv .venv
+```
 
-- Replaced Anthropic with Cohere's V2 API.
-- Used API-reported token usage instead of estimating tokens with `tiktoken`.
-- Included production pricing for cost estimation.
-- Prevented fallback logic from bypassing budget checks.
-- Set a conservative Cohere rate limit of 10 requests per minute.
+Windows PowerShell:
 
-### Limitations
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-- Cohere trial costs represent estimated production costs rather than actual charges.
-- The budget tracker resets when the application restarts.
-- The application cannot guarantee a strict daily spending cap.
-- Cohere model access and actual account rate limits remain unverified.
+macOS or Linux:
 
-### Test Results – Checkpoint 3
+```bash
+source .venv/bin/activate
+```
 
-- Successfully tested OpenAI and Cohere API integrations.
-- Successfully executed the fallback function with OpenAI as the primary provider.
-- Recorded token usage and estimated production costs across both providers.
-- Total API requests: 3
-- Total input tokens: 42
-- Total output tokens: 110
-- Total estimated cost: $0.00042245
-- Average estimated cost per request: $0.00014082
+Install the dependencies:
 
-### Remaining Testing
+```bash
+pip install -r requirements.txt
+```
 
-- Simulated provider failure to verify fallback activation.
-- Budget enforcement.
-- Rate-limit enforcement.s
+Create a local `.env` file in the project directory:
 
-## Part 4: News Summarizer Core Logic
+```env
+OPENAI_API_KEY=your_openai_api_key
+COHERE_API_KEY=your_cohere_api_key
+NEWS_API_KEY=your_newsapi_key
+ENVIRONMENT=development
+DAILY_BUDGET=5.00
+REQUEST_TIMEOUT=30
+MAX_RETRIES=3
+```
 
-### Objective
-Connect the NewsAPI and LLM provider modules into an automated news summarization and sentiment analysis pipeline.
+Never commit `.env` because it contains private API credentials.
 
-### Required Adaptations
-- Replace Anthropic with Cohere.
-- Maintain compatibility with the existing LLM provider module and budget controls.
+## Run the Application
 
-### Workflow
-1. Retrieve news articles from NewsAPI.
-2. Prepare article text for summarization.
-3. Generate a 2–3 sentence summary using OpenAI.
-4. Pass the summary to Cohere for sentiment analysis.
-5. Combine article information, summary and sentiment.
-6. Generate a news report and cost summary.
+```bash
+python main.py
+```
 
-### Software Engineering Practices
-- Modularity: Reuse existing NewsAPI and LLM provider modules.
-- Abstraction: Hide API-specific implementation details.
-- Error handling: Manage provider and article processing failures.
-- Incremental integration: Connect previously tested components.
+The application will fetch technology articles, generate summaries, analyze sentiment, and print a news and cost report.
 
-### Limitations
-- Articles are processed sequentially.
-- Summaries are based on available NewsAPI content, not necessarily full articles.
-- Sentiment confidence is estimated by the LLM, not independently validated.
+## Run the Tests
 
-### Test Status
-- Integration test passed.
-- Successfully retrieved and processed 2 news articles.
-- Generated 2 OpenAI summaries and 2 Cohere sentiment analyses.
-- Successfully generated news and cost reports.
-- Total LLM requests: 4.
-- Total tokens: 607.
-- Estimated total cost: $0.0016.
+```bash
+pytest -q
+```
 
-### Issue Identified and Resolved
-- NewsAPI returned missing article content (None), causing a processing error.
-- Implemented defensive programming to handle missing content.
-- Retesting confirmed successful processing of both articles.
+The unit tests mock external API calls. They test application behavior without making live NewsAPI, OpenAI, or Cohere requests.
 
-### Testing Limitations
-- Provider fallback and budget-exceeded scenarios were not independently tested.
-- Summary accuracy and sentiment confidence were not independently validated.
+## Example Output
 
+```text
+Fetching news articles...
+Fetched 2 articles from News API
 
-## Part 5: Asynchronous Processing
+Processing: Example technology headline...
+Summary generated
+Sentiment analyzed
 
-### Objective
-Improve processing efficiency by allowing multiple news articles to be processed concurrently.
+NEWS SUMMARY REPORT
+Total requests: 4
+Total estimated cost: $0.0016
+Total tokens: 607
+Average cost per request: $0.000400
+```
 
-### Business Requirements
-- Reduce overall processing time.
-- Support concurrent processing of multiple articles.
-- Maintain cost tracking and rate-limit controls.
+The article titles, summaries, token counts, and costs vary between runs.
 
-### Instructor's Implementation
-- Inherit from the existing NewsSummarizer class.
-- Use asyncio.to_thread() to reuse existing synchronous functions.
-- Limit concurrent processing to three articles using a semaphore.
-- Collect results using asyncio.gather().
-- Test with five news articles.
+## Cost Analysis
 
-### Additional Safeguards
-- Thread locking for shared cost tracking.
-- Thread locking for rate limiting.
-- Explicit reporting of processing failures and budget errors.
+The application records input tokens, output tokens, request count, and estimated cost for each LLM request.
 
-### Software Engineering Practices
-- Concurrency
-- Inheritance
-- Code reusability
-- Thread safety
-- Error handling
+Example integration run:
 
-### Limitations
-- Existing API clients remain synchronous.
-- Budget enforcement is not a guaranteed spending ceiling.
-- Cost tracking remains session-based.
+| Metric | Result |
+| --- | ---: |
+| Total LLM requests | 4 |
+| Total tokens | 607 |
+| Estimated total cost | $0.0016 |
+| Average cost per request | $0.000400 |
 
-### Known Technical Limitations
+### Cost limitations
 
-- **Budget enforcement:** Budget checks use accumulated costs. Actual request costs are only known after execution, so the configured budget is not a guaranteed spending ceiling.
-- **Fallback logic:** Broad exception handling may trigger fallback for non-transient failures, including authentication and programming errors.
-- **NewsAPI error handling:** Returning an empty list on API failure does not clearly distinguish between failed requests and successful requests containing no articles.
-- **Configuration validation:** Validation during module import creates dependencies on environment variables, which can complicate isolated unit testing.
+- The cost tracker resets when the application restarts.
+- The budget check is not a guaranteed spending ceiling because the final request cost is known only after the provider responds.
+- Costs are estimates based on configured model pricing.
+- Provider pricing and model availability should be verified before production use.
 
-These limitations are acknowledged and deferred to future production improvements.c
-### Test Status
-Implementation and testing pending.
+## Project Structure
 
-## Part 6: Unit Testing
+```text
+news-summarizer/
+├── main.py                         # Application entry point
+├── config.py                       # Environment variables and settings
+├── news_api.py                     # NewsAPI wrapper
+├── llm_providers.py                # OpenAI, Cohere, fallback, and cost logic
+├── summarizer.py                   # Summary and sentiment workflow
+├── test_summarizer.py              # Unit tests
+├── requirements.txt                # Python dependencies
+├── Readme.md                       # Project documentation
+├── main_app_results.png            # Application-run evidence
+├── pytest_results.png              # Test-result evidence
+├── submission evidence output.txt  # Captured output
+├── .gitignore                      # Ignored files and secrets
+└── .env                            # Local credentials; not committed
+```
 
-### Objective
-Verify that individual application components function correctly through automated testing.
+The `__pycache__` and `.pytest_cache` folders are generated automatically and are not application source files.
 
-### Business Requirements
-- Ensure reliable cost calculations.
-- Verify budget controls.
-- Validate NewsAPI and LLM integration logic.
-- Verify summarization and sentiment analysis.
-- Reduce the risk of introducing bugs during future development.
+## Design Decisions
 
-### Required Adaptations
-- Replace Anthropic with Cohere.
-- Test API-reported token usage instead of the standalone token-counting function.
-- Adapt mock API responses to match our implementation.
+- Cohere is used instead of the instructor's Anthropic implementation.
+- Provider-reported token usage is used for cost estimation.
+- Missing article content is handled defensively.
+- Articles are processed sequentially in the current summarizer workflow.
+- Sentiment confidence is generated by the LLM and is not independently validated.
 
-### Software Engineering Practices
-- Automated unit testing using pytest.
-- Mocking external API responses.
-- Regression testing.
-- Testing components independently.
+## Known Limitations
 
-### Limitations
-- Mocked tests do not verify live API availability or AI output quality.
-- Concurrent processing tests are deferred until Part 5 is implemented.
+- Broad provider errors may trigger fallback for errors that require investigation, such as authentication or programming errors.
+- A failed NewsAPI request can be difficult to distinguish from a successful request that returns no articles because the wrapper returns an empty list.
+- Configuration validation during import can make isolated unit testing dependent on environment variables.
+- Asynchronous processing and additional concurrency improvements are future work.
 
-### Test Status
-Implementation and testing pending.
+## Lab Reflection
+
+The required reflective paragraph belongs in `lab_proof.md` at the repository root. It is intentionally not included in this README.
