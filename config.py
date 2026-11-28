@@ -10,7 +10,7 @@ class Config:
 
     # API Keys
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-    ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+    COHERE_API_KEY = os.getenv("COHERE_API_KEY")
     NEWS_API_KEY = os.getenv("NEWS_API_KEY")
 
     # Environment
@@ -22,14 +22,14 @@ class Config:
 
     # Models
     OPENAI_MODEL = "gpt-4o-mini"
-    ANTHROPIC_MODEL = "claude-3-5-sonnet-20241022"
+    COHERE_MODEL = "command-a-03-2025"
 
     # Cost Control
     DAILY_BUDGET = float(os.getenv("DAILY_BUDGET", "5.00"))
 
     # Rate Limits (requests per minute)
     OPENAI_RPM = 500
-    ANTHROPIC_RPM = 50
+    COHERE_RPM = 10  #reduced from anthropics 50 to 10 to avoid hitting the rate limit
     NEWS_API_RPM = 100
 
     @classmethod
@@ -37,7 +37,7 @@ class Config:
         """Validate that required configuration is present."""
         required = [
             ("OPENAI_API_KEY", cls.OPENAI_API_KEY),
-            ("ANTHROPIC_API_KEY", cls.ANTHROPIC_API_KEY),
+            ("COHERE_API_KEY", cls.COHERE_API_KEY),
             ("NEWS_API_KEY", cls.NEWS_API_KEY)
         ]
 
