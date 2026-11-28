@@ -1,0 +1,28 @@
+$ python llm_providers.py
+✓ Configuration validated for development environment
+
+1) Testing OpenAI:
+    [openai/gpt-4o-mini] 16 in / 38 out tokens -> $0.000025
+Response: Python is a high-level, interpreted programming language known for its readability, simplicity, and versatility, widely used in various domains such as web development, data analysis, artificial intelligence, and automation.
+
+2) Testing Cohere:
+    [cohere/command-a-03-2025] 9 in / 38 out tokens -> $0.000403
+Response: Python is a high-level, interpreted programming language known for its simplicity, readability, and versatility, widely used in web development, data analysis, artificial intelligence, scientific computing, and automation.
+
+3) Testing fallback (OpenAI healthy):
+  → Trying openai...
+    [openai/gpt-4o-mini] 17 in / 29 out tokens -> $0.000020
+Provider used: openai | Response: Machine learning is a subset of artificial intelligence that enables systems to learn from data, identify patterns, and make decisions or predictions without being explicitly programmed.
+
+4) Testing fallback with a SIMULATED OpenAI failure:
+  → Trying openai...
+  ✗ openai failed: Error code: 401 - Incorrect API key provided: invalid-********demo. You can find your API key at https://platform.openai.com/account/api-keys.
+  → Trying cohere...
+    [cohere/command-a-03-2025] 10 in / 29 out tokens -> $0.000315
+Provider used: cohere | Response: An API (Application Programming Interface) is a set of defined rules and protocols that allows different software applications to communicate and exchange data with each other.
+
+--- Cost summary ---
+Total requests: 4
+Total cost:     $0.000763
+  openai: 2 requests, $0.000045
+  cohere: 2 requests, $0.000718
