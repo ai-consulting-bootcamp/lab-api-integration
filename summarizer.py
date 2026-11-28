@@ -1,4 +1,5 @@
 """News summarizer with multi-provider support."""
+import asyncio #Step 5 asyncronous processing
 
 from news_api import NewsAPI
 from llm_providers import LLMProviders, BudgetExceededError
@@ -128,6 +129,47 @@ Be concise (2-3 sentences)."""
 
 
 # Test the module
+class AsyncNewsSummarizer(NewsSummarizer):
+    """Async version for processing multiple articles concurrently."""
+
+    async def summarize_article_async(self, article):
+        """Async version of summarize_article."""
+        return await asyncio.to_thread(self.summarize_article, article)
+
+    async def process_articles_async(self, articles, max_concurrent=3):
+        """Process articles concurrently."""
+
+        semaphore = asyncio.Semaphore(max_concurrent)
+
+        async def process_with_semaphore(article):
+            async with semaphore:
+                return await self.summarize_article_async(article)
+
+        tasks = [process_with_semaphore(article) for article in articles]
+
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+
+        # Filter out exceptions
+        valid_results = [r for r in results if not isinstance(r, Exception)]
+
+        return valid_results
+    
+ # Test async version
+async def test_async():
+    summarizer = AsyncNewsSummarizer()
+    print("Fetching news articles...")
+    articles = summarizer.news_api.fetch_top_headlines(
+        category="technology", max_articles=5
+    )
+
+    if articles:
+        print(f"\nProcessing {len(articles)} articles concurrently...")
+        results = await summarizer.process_articles_async(
+            articles, max_concurrent=3
+        )
+        summarizer.generate_report(results)           
+        
+    
 if __name__ == "__main__":
 
     summarizer = NewsSummarizer()

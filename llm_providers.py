@@ -1,6 +1,6 @@
 """LLM provider integration with fallback support."""
 #retaining the instructor's structure but adapting the Anthropic-specific functionality to Cohere.
-
+import threading # Part 5 safeguard: for thread-safe cost tracking
 import time
 from openai import OpenAI
 import cohere
@@ -26,6 +26,8 @@ class CostTracker:
     def __init__(self):
         self.total_cost = 0.0
         self.requests = []
+    # Part 5 safeguard: protect shared cost data during concurrent processing
+        self._lock = threading.Lock() 
 
     def track_request(self, provider, model, input_tokens, output_tokens):
         """Track a single request."""
@@ -37,44 +39,50 @@ class CostTracker:
 
         cost = input_cost + output_cost
 
-        self.total_cost += cost
+        # Part 5 safeguard 1: protect shared cost updates
+        with self._lock:
+            self.total_cost += cost
 
-        self.requests.append({
-            "provider": provider,
-            "model": model,
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "cost": cost
-        })
+            self.requests.append({
+                "provider": provider,
+                "model": model,
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "cost": cost
+            })
 
         return cost
 
     def get_summary(self):
         """Get cost summary."""
 
-        total_input = sum(r["input_tokens"] for r in self.requests)
-        total_output = sum(r["output_tokens"] for r in self.requests)
+        # Part 5 safeguard 1: protect shared cost data while reading
+        with self._lock:
+            total_input = sum(r["input_tokens"] for r in self.requests)
+            total_output = sum(r["output_tokens"] for r in self.requests)
 
-        return {
-            "total_requests": len(self.requests),
-            "total_cost": self.total_cost,
-            "total_input_tokens": total_input,
-            "total_output_tokens": total_output,
-            "average_cost": self.total_cost / max(len(self.requests), 1)
-        }
+            return {
+                "total_requests": len(self.requests),
+                "total_cost": self.total_cost,
+                "total_input_tokens": total_input,
+                "total_output_tokens": total_output,
+                "average_cost": self.total_cost / max(len(self.requests), 1)
+            }
 
     def check_budget(self, daily_budget):
         """Check if we are within budget."""
 
-        if self.total_cost >= daily_budget:
-            raise BudgetExceededError(
-                f"Budget of ${daily_budget:.2f} exceeded!"
-            )
+        # Part 5 safeguard 1: protect budget checks during concurrent processing
+        with self._lock:
+            if self.total_cost >= daily_budget:
+                raise BudgetExceededError(
+                    f"Budget of ${daily_budget:.2f} exceeded!"
+                )
 
-        percent_used = (self.total_cost / daily_budget) * 100
+            percent_used = (self.total_cost / daily_budget) * 100
 
-        if percent_used >= 90:
-            print(f"Warning: {percent_used:.1f}% of budget used")
+            if percent_used >= 90:
+                print(f"Warning: {percent_used:.1f}% of budget used")
 
 
 class LLMProviders:
@@ -96,28 +104,36 @@ class LLMProviders:
         self.openai_last_call = 0
         self.cohere_last_call = 0
 
+        # Part 5 safeguard 2: prevent overlapping rate limit checks
+        self._openai_lock = threading.Lock()
+        self._cohere_lock = threading.Lock()
+
         self.openai_interval = 60.0 / Config.OPENAI_RPM
         self.cohere_interval = 60.0 / Config.COHERE_RPM
 
     def _wait_openai(self):
         """Rate limit OpenAI calls."""
 
-        elapsed = time.time() - self.openai_last_call
+        # Part 5 safeguard 2: protect OpenAI request timing
+        with self._openai_lock:
+            elapsed = time.time() - self.openai_last_call
 
-        if elapsed < self.openai_interval:
-            time.sleep(self.openai_interval - elapsed)
+            if elapsed < self.openai_interval:
+                time.sleep(self.openai_interval - elapsed)
 
-        self.openai_last_call = time.time()
+            self.openai_last_call = time.time()
 
     def _wait_cohere(self):
         """Rate limit Cohere calls."""
 
-        elapsed = time.time() - self.cohere_last_call
+        # Part 5 safeguard 2: protect Cohere request timing
+        with self._cohere_lock:
+            elapsed = time.time() - self.cohere_last_call
 
-        if elapsed < self.cohere_interval:
-            time.sleep(self.cohere_interval - elapsed)
+            if elapsed < self.cohere_interval:
+                time.sleep(self.cohere_interval - elapsed)
 
-        self.cohere_last_call = time.time()
+            self.cohere_last_call = time.time()
 
     def ask_openai(self, prompt, model=None):
         """Ask OpenAI."""
