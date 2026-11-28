@@ -1,0 +1,9 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.17, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/ritasousa/Desktop/AI Consulting & Integration/WEEK_6/LAB_API_Integration_Patterns/news-summarizer
+plugins: platformdirs-4.14.7, anyio-4.16.0
+collected 8 items
+
+test_summarizer.py ........                                              [100%]
+
+============================== 8 passed in 0.72s ===============================
