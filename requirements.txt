@@ -1,0 +1,14 @@
+# --- LLM providers ---
+openai>=1.12.0          # OpenAI SDK -> summaries (gpt-4o-mini)
+cohere>=5.0.0           # Cohere SDK -> sentiment analysis (replaces Anthropic in this lab)
+
+# --- HTTP + configuration ---
+requests>=2.31.0        # simple HTTP client for NewsAPI
+python-dotenv>=1.0.0    # loads API keys from the .env file into environment variables
+
+# --- Testing ---
+pytest>=7.4.0           # unit test runner
+
+# Note: the original lab also lists tiktoken and aiohttp.
+# - tiktoken is not needed: both APIs return the exact token usage in their response.
+# - aiohttp is not needed: the async version uses asyncio.to_thread (standard library).

@@ -1,0 +1,29 @@
+$ pytest test_summarizer.py -v
+============ test session starts =============
+platform darwin -- Python 3.14.6, pytest-9.0.3, pluggy-1.6.0 -- /opt/anaconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/moritzglas/AI_Integration_Lab/lab-api-integration
+plugins: anyio-4.12.1
+collected 19 items
+
+test_summarizer.py::TestCostTracker::test_track_request_calculates_cost PASSED [  5%]
+test_summarizer.py::TestCostTracker::test_unknown_model_uses_default_pricing PASSED [ 10%]
+test_summarizer.py::TestCostTracker::test_get_summary_totals_and_breakdown PASSED [ 15%]
+test_summarizer.py::TestCostTracker::test_budget_check PASSED [ 21%]
+test_summarizer.py::TestRateLimiter::test_waits_between_calls PASSED [ 26%]
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines_cleans_data PASSED [ 31%]
+test_summarizer.py::TestNewsAPI::test_http_error_returns_empty_list PASSED [ 36%]
+test_summarizer.py::TestNewsAPI::test_timeout_returns_empty_list PASSED [ 42%]
+test_summarizer.py::TestLLMProviders::test_ask_openai_returns_text_and_tracks_cost PASSED [ 47%]
+test_summarizer.py::TestLLMProviders::test_ask_cohere_returns_text_and_tracks_cost PASSED [ 52%]
+test_summarizer.py::TestLLMProviders::test_fallback_to_cohere_when_openai_fails PASSED [ 57%]
+test_summarizer.py::TestLLMProviders::test_all_providers_fail_raises PASSED [ 63%]
+test_summarizer.py::TestLLMProviders::test_budget_exceeded_does_not_trigger_fallback PASSED [ 68%]
+test_summarizer.py::TestNewsSummarizer::test_build_article_text_removes_truncation_marker PASSED [ 73%]
+test_summarizer.py::TestNewsSummarizer::test_summary_is_passed_to_sentiment_step PASSED [ 78%]
+test_summarizer.py::TestNewsSummarizer::test_sentiment_failure_keeps_summary PASSED [ 84%]
+test_summarizer.py::TestNewsSummarizer::test_failed_summary_skips_only_that_article PASSED [ 89%]
+test_summarizer.py::TestNewsSummarizer::test_budget_exceeded_stops_batch PASSED [ 94%]
+test_summarizer.py::TestNewsSummarizer::test_async_processing_keeps_order_and_skips_failures PASSED [100%]
+
+============= 19 passed in 0.89s =============
