@@ -1,18 +1,21 @@
-# News Summarizer
+# Two brains, zero single point of failure
 
-A Python CLI tool that fetches news articles from NewsAPI, cleans and deduplicates entries, and generates either a combined news digest or per-article summaries using OpenAI or Cohere with basic rate limiting, fallback support, and cost tracking.
+This repository contains everything you need for this lab.
 
-## Project Structure
+## Files
 
-```text
-.
-├── .env.example          # Template of required and optional environment variables
-├── .gitignore            # Git ignore rules for secrets, caches, and build artifacts
-├── config.py             # Environment loading and configuration validation
-├── lab_proof.md          # Submission proof, verification evidence, and reflection
-├── llm_providers.py      # OpenAI and Cohere providers, rate limiting, and CostTracker
-├── main.py               # CLI entry point for fetching and summarizing news
-├── news_api.py           # NewsAPI client for top headlines and article search
-├── README.md             # Project documentation and usage guide
-├── summarizer.py         # Article cleaning/deduplication, summarization, and fallback logic
-└── test_summarizer.py    # Unit tests for article preparation, summarization, and providers
+- [`instructions.md`](./instructions.md) — the lab instructions
+- [`rubric.md`](./rubric.md) — how your submission is graded; this is what the AI reviewer checks your PR against
+
+## How to complete this lab
+
+1. **Fork** this repository.
+2. Do the work described in `instructions.md`, committing to your fork.
+3. Open a **pull request** back into this repository.
+4. You'll receive **AI feedback** on your PR based on `rubric.md`. Address any blocking feedback and push updates to the same PR.
+
+## Submission hygiene
+
+- Keep this repository scoped to this lab only — no unrelated projects or personal files.
+- Use clear, descriptive filenames.
+- Remove secrets, API keys, and tokens before committing.
