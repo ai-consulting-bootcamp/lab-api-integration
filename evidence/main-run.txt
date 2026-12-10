@@ -1,0 +1,77 @@
+Command: conda run --no-capture-output -n myproject python main.py
+Input supplied on stdin:
+technology
+3
+n
+
+Output:
+✓ Configuration validated for development environment
+================================================================================
+NEWS SUMMARIZER - Multi-Provider Edition
+================================================================================
+
+Enter news category (technology/business/health/general): How many articles to process? (1-10): Use async processing? (y/n): 
+Fetching 3 articles from category: technology
+✓ Fetched 3 articles from News API
+
+Processing 3 articles...
+
+Processing: I Went To A 'Parents Should Know Before You Buy GTA 6' Talk ...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: Critical ASP.NET NemesIIS Flaw Draws Exploitation Attempts J...
+✗ Failed to process article: 'NoneType' object is not subscriptable
+
+Processing: EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Det...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. I Went To A 'Parents Should Know Before You Buy GTA 6' Talk This Weekend - Kotaku
+   Source: Kotaku | Published: 2026-12-09T13:00:22Z
+   URL: https://kotaku.com/i-went-to-a-parents-should-know-before-you-buy-gta-6-talk-2001006171
+
+   SUMMARY:
+   The article discusses a recent talk aimed at parents regarding what they should know before allowing their children to play "GTA 6." The author reflects on their own experiences with censorship during school projects, drawing parallels to the ongoing debates about the societal impacts of video games. The event emphasizes the importance of informed discussions around gaming content and its potential influence on youth.
+
+   SENTIMENT:
+   - **Overall sentiment**: Neutral  
+- **Confidence**: 95%  
+- **Key emotional tone**: Reflective and informative  
+
+The text presents a balanced discussion without expressing strong positive or negative opinions, focusing on the importance of informed dialogue rather than taking a stance. The reflective tone highlights awareness and consideration of the topic.
+
+   ----------------------------------------------------------------------------
+
+2. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com | Published: 2026-12-09T10:42:05Z
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+   SUMMARY:
+   An exclusive report reveals that the long-anticipated "Injustice 3" has been leaked, with initial screenshots and key story details emerging ahead of its potential reveal at The Game Awards 2026. Insider Gaming has provided insights into the game's narrative direction, hinting at exciting developments for fans of the franchise.
+
+   SENTIMENT:
+   Overall sentiment: Positive (85% confidence). The text conveys excitement and anticipation, highlighting exclusive insights and "exciting developments" for fans, which suggests a favorable reaction to the leak. Key emotional tone: Enthusiastic.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 4
+Total cost: $0.0023
+Total tokens: 775
+  Input: 491
+  Output: 284
+Average cost per request: $0.000575
+================================================================================
+
+✓ Processing complete!
