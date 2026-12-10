@@ -1,0 +1,16 @@
+# Checkpoint 2 - NewsAPI integration
+# Command: python news_api.py   (category=technology, max_articles=3)
+
+✓ Fetched 3 articles from News API
+
+1. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+2. Update to the Warhammer 40,000 rules site - Warhammer Community
+   Source: Warhammer-community.com
+   URL: https://www.warhammer-community.com/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site
+
+3. The best games of 2026, picked by NPR's staff - NPR
+   Source: NPR
+   URL: https://www.npr.org/2026/12/09/nx-s1-6047514/best-games-2026-npr-gta-zelda

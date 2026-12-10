@@ -1,0 +1,36 @@
+# Checkpoint 5 - unit tests (no real API calls: all providers are mocked)
+# Command: pytest test_summarizer.py -v
+
+(bootcamp-env) % pytest test_summarizer.py -v
+================================================================= test session starts =================================================================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/anaconda3/envs/bootcamp-env/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /Users/marianamalpartida/lab-api-integration
+plugins: platformdirs-4.14.4, anyio-4.16.0
+collected 23 items
+
+test_summarizer.py::TestConfig::test_validate_passes_with_all_keys PASSED                                                                       [  4%]
+test_summarizer.py::TestConfig::test_validate_reports_missing_key PASSED                                                                        [  8%]
+test_summarizer.py::TestConfig::test_numeric_settings_are_numbers PASSED                                                                        [ 13%]
+test_summarizer.py::TestCostTracker::test_track_request PASSED                                                                                  [ 17%]
+test_summarizer.py::TestCostTracker::test_cost_uses_model_price PASSED                                                                          [ 21%]
+test_summarizer.py::TestCostTracker::test_get_summary PASSED                                                                                    [ 26%]
+test_summarizer.py::TestCostTracker::test_budget_check PASSED                                                                                   [ 30%]
+test_summarizer.py::TestTokenCounting::test_count_tokens PASSED                                                                                 [ 34%]
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines PASSED                                                                                [ 39%]
+test_summarizer.py::TestNewsAPI::test_null_fields_become_empty_strings PASSED                                                                   [ 43%]
+test_summarizer.py::TestNewsAPI::test_network_error_returns_empty_list PASSED                                                                   [ 47%]
+test_summarizer.py::TestNewsAPI::test_api_key_not_in_url PASSED                                                                                 [ 52%]
+test_summarizer.py::TestLLMProviders::test_ask_openai PASSED                                                                                    [ 56%]
+test_summarizer.py::TestLLMProviders::test_ask_anthropic PASSED                                                                                 [ 60%]
+test_summarizer.py::TestLLMProviders::test_fallback_when_openai_fails PASSED                                                                    [ 65%]
+test_summarizer.py::TestLLMProviders::test_fallback_when_anthropic_fails PASSED                                                                 [ 69%]
+test_summarizer.py::TestLLMProviders::test_both_providers_fail PASSED                                                                           [ 73%]
+test_summarizer.py::TestLLMProviders::test_no_fallback_when_budget_exceeded PASSED                                                              [ 78%]
+test_summarizer.py::TestNewsSummarizer::test_initialization PASSED                                                                              [ 82%]
+test_summarizer.py::TestNewsSummarizer::test_summarize_article PASSED                                                                           [ 86%]
+test_summarizer.py::TestNewsSummarizer::test_sentiment_falls_back_to_openai PASSED                                                              [ 91%]
+test_summarizer.py::TestNewsSummarizer::test_batch_stops_when_budget_exceeded PASSED                                                            [ 95%]
+test_summarizer.py::TestNewsSummarizer::test_async_processes_all_articles PASSED                                                                [100%]
+
+================================================================= 23 passed in 3.30s ==================================================================

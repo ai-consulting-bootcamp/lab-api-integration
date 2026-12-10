@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python clutter
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.log
+
+# mac
+.DS_Store
+# editor settings
+.vscode/

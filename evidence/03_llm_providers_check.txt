@@ -1,0 +1,19 @@
+# Checkpoint 3 - both LLM providers + cost tracking
+# Command: python llm_providers.py
+
+(bootcamp-env) % python llm_providers.py
+✓ Configuration validated for development environment
+Testing OpenAI:
+Response: Python is a high-level, interpreted programming language known for its readability and versatility, widely used for web development, data analysis, artificial intelligence, and automation.
+
+Testing Anthropic:
+Response: Python is a high-level, general-purpose programming language known for its readable syntax and wide range of applications, from web development to data science and automation.
+
+Testing fallback:
+Trying OpenAI (primary)...
+Provider used: openai
+Response: Machine learning is a subset of artificial intelligence that enables computer systems to learn from data and improve their performance on tasks over time without being explicitly programmed.
+
+Total cost: $0.000065
+Total requests: 3
+Tokens: 55 input + 104 output
