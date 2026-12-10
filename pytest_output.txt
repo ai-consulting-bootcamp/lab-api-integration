@@ -1,0 +1,28 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Anca\anaconda3\envs\ironhack312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Anca\Desktop\Ironhack LABS\week 2\day 4\lab-api-integration\lab-api-integration
+plugins: anyio-4.16.0, platformdirs-4.14.4
+collecting ... collected 19 items
+
+test_summarizer.py::TestConfig::test_validate_passes_with_all_keys PASSED [  5%]
+test_summarizer.py::TestConfig::test_validate_names_missing_key PASSED   [ 10%]
+test_summarizer.py::TestCostTracker::test_track_request PASSED           [ 15%]
+test_summarizer.py::TestCostTracker::test_get_summary PASSED             [ 21%]
+test_summarizer.py::TestCostTracker::test_budget_check PASSED            [ 26%]
+test_summarizer.py::TestTokenCounting::test_count_tokens_openai PASSED   [ 31%]
+test_summarizer.py::TestTokenCounting::test_count_tokens_unknown_model_estimates PASSED [ 36%]
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines PASSED         [ 42%]
+test_summarizer.py::TestNewsAPI::test_null_fields_become_empty_strings PASSED [ 47%]
+test_summarizer.py::TestNewsAPI::test_network_error_returns_empty_list PASSED [ 52%]
+test_summarizer.py::TestLLMProviders::test_ask_openai PASSED             [ 57%]
+test_summarizer.py::TestLLMProviders::test_ask_cohere_returns_only_text_parts PASSED [ 63%]
+test_summarizer.py::TestLLMProviders::test_fallback_to_cohere_when_openai_fails PASSED [ 68%]
+test_summarizer.py::TestLLMProviders::test_all_providers_fail PASSED     [ 73%]
+test_summarizer.py::TestNewsSummarizer::test_initialization PASSED       [ 78%]
+test_summarizer.py::TestNewsSummarizer::test_summarize_article PASSED    [ 84%]
+test_summarizer.py::TestNewsSummarizer::test_sentiment_failure_keeps_summary PASSED [ 89%]
+test_summarizer.py::TestNewsSummarizer::test_process_articles_skips_failed_article PASSED [ 94%]
+test_summarizer.py::TestNewsSummarizer::test_process_articles_async PASSED [100%]
+
+============================= 19 passed in 1.70s ==============================
