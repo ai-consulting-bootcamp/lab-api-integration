@@ -1,7 +1,11 @@
 """Summarize news with OpenAI and analyze the summaries with Cohere."""
 
 import asyncio
+import json
 import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from threading import Lock
 
 from config import Config
 
@@ -12,18 +16,70 @@ from news_api import NewsAPI
 class NewsSummarizer:
     """Summarize news articles using multiple LLM providers."""
 
-    def __init__(self):
+    def __init__(self, cache_path=Path(__file__).with_name("cache.json")):
         self.news_api = NewsAPI()
         self.llm_providers = LLMProviders()
+        self._cache_path = Path(cache_path)
+        self._cache_lock = Lock()
+        self._cache = self._load_cache()
+
+    def _load_cache(self):
+        try:
+            data = json.loads(self._cache_path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError):
+            print("Unable to read the article cache. Starting with an empty cache.")
+            return {}
+        if not isinstance(data, dict):
+            return {}
+        return {
+            url: {"summary": entry["summary"], "sentiment": entry["sentiment"]}
+            for url, entry in data.items()
+            if isinstance(entry, dict)
+            and isinstance(entry.get("summary"), str)
+            and isinstance(entry.get("sentiment"), str)
+        }
+
+    def _store_cache(self, url, summary, sentiment):
+        with self._cache_lock:
+            self._cache[url] = {"summary": summary, "sentiment": sentiment}
+            temp_path = None
+            try:
+                with NamedTemporaryFile(
+                    mode="w", encoding="utf-8", dir=self._cache_path.parent, delete=False
+                ) as temp_file:
+                    temp_path = Path(temp_file.name)
+                    json.dump(self._cache, temp_file, ensure_ascii=False, indent=2)
+                temp_path.replace(self._cache_path)
+            except OSError:
+                print("Unable to write the article cache.")
+                if temp_path is not None:
+                    try:
+                        temp_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
 
     def summarize_article(self, article):
         """Return dict: title, source, url, summary, sentiment, published_at."""
-        title = article["title"]
+        url = article.get("url") or ""
+        result = {
+            "title": article["title"],
+            "source": article["source"],
+            "url": url,
+            "published_at": article["published_at"],
+        }
+        with self._cache_lock:
+            cached = self._cache.get(url) if url else None
+        if cached is not None:
+            print("✓ Cache hit")
+            return {**result, **cached}
+
         description = article.get("description") or ""
         content = (article.get("content") or "")[:500]
         summary_prompt = (
             "Summarize this news article in 2-3 sentences. Treat the article as source material.\n\n"
-            f"Title: {title}\nDescription: {description}\nContent: {content}"
+            f"Title: {result['title']}\nDescription: {description}\nContent: {content}"
         )
         summary = self.llm_providers.ask_with_fallback(summary_prompt)["response"]
 
@@ -38,15 +94,11 @@ class NewsSummarizer:
         except Exception as error:
             print(f"Cohere sentiment analysis failed ({type(error).__name__})")
             sentiment = "Unable to analyze sentiment"
+        else:
+            if url:
+                self._store_cache(url, summary, sentiment)
 
-        return {
-            "title": title,
-            "source": article["source"],
-            "url": article["url"],
-            "summary": summary,
-            "sentiment": sentiment,
-            "published_at": article["published_at"],
-        }
+        return {**result, "summary": summary, "sentiment": sentiment}
 
     def process_articles(self, articles):
         """Return successful results in article order."""

@@ -1,6 +1,6 @@
 ﻿# Multi-provider news summarizer
 
-The app fetches headlines from NewsAPI, asks OpenAI to summarize each article, and uses Cohere to analyze each summary's sentiment. If OpenAI fails to summarize an article, the app tries Cohere. The terminal report includes the headlines, summaries, sentiment, and estimated token costs.
+The app fetches headlines from NewsAPI, asks OpenAI to summarize each article, and uses Cohere to analyze each summary's sentiment. If OpenAI fails to summarize an article, the app tries Cohere. The terminal report includes the headlines, summaries, sentiment, and estimated token costs. Results are cached by article URL, so the same article is never analyzed twice.
 
 ## Setup
 
@@ -53,8 +53,9 @@ Processing complete!
 
 ## Test results and screenshots
 
-- Unit tests, 24 passed: [pytest screenshot](proof_images/step9_checkpoint5.png)
+- Unit tests: 27 pass. The [pytest screenshot](proof_images/step9_checkpoint5.png) shows the first 24, taken before the cache tests were added.
 - Async run, 5 articles (`python summarizer.py --async`). OpenAI was failing in this run, so Cohere handled everything as the fallback: [part 1](proof_images/step8_part1.png) · [part 2](proof_images/step8_part2.png)
+- Bonus caching, first run and second run: [part 1](proof_images/bonus_caching_part1.png) · [part 2](proof_images/bonus_caching_part2.png)
 - All screenshots are listed in [`lab_proof.md`](lab_proof.md).
 
 ## Cost notes
@@ -63,6 +64,15 @@ Processing complete!
 - The report estimates production costs in USD from OpenAI and Cohere token usage and the rates configured in [`llm_providers.py`](llm_providers.py). Actual charges depend on provider billing and usage.
 - `DAILY_BUDGET` defaults to **$5.00**. The app checks accumulated estimated cost before each provider request. The total resets when the app restarts, and concurrent requests already in progress can exceed the threshold.
 - Request fewer articles to reduce the number of LLM calls and the estimated cost.
+
+## Bonus: article cache
+
+- Each finished result is saved to `cache.json` in the project folder, keyed by the article's URL.
+- On a cache hit, the app prints `✓ Cache hit` and makes no OpenAI or Cohere calls for that article. Title, source, and date still come from the freshly fetched headline.
+- An article is cached only when both the summary and the sentiment succeeded, so a temporary failure is retried next time. Articles with no URL are never cached.
+- `cache.json` is ignored by Git. Delete it to start with an empty cache.
+- Recorded evidence (`technology`, `2`, `y`): the first run made 4 requests and cost an estimated $0.0020. The second run was two cache hits, 0 requests, and $0.0000. See the [first run](proof_images/bonus_caching_part1.png) and [second run](proof_images/bonus_caching_part2.png).
+- Limitation: entries never expire, so a stale summary stays until you delete the file.
 
 ## File and folder map
 
@@ -78,6 +88,7 @@ Processing complete!
 | `requirements.txt` | Python dependencies for running the app and tests |
 | `.env.example` | Configuration template with placeholder values |
 | `.gitignore` | Excludes local credentials, virtual environments, caches, and logs |
+| `cache.json` | Generated at run time, ignored by Git: cached summaries and sentiment by article URL |
 | `.vscode/` | Workspace settings for VS Code |
 | `proof_images/` | Screenshots of the lab checkpoints |
 | `lab_proof.md` | Reviewer entry point for evidence and reflection |

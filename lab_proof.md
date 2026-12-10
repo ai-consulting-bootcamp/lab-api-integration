@@ -9,7 +9,8 @@
 
 - Built a news summarizer: NewsAPI fetches articles, OpenAI summarizes, Cohere scores sentiment.
 - Added fallback between providers, rate limiting, and cost tracking.
-- Wrote 24 offline tests. Added an async path that runs after the sync path.
+- Wrote 27 offline tests. Added an async path that runs after the sync path.
+- Bonus challenge 1: added an article cache (`cache.json`, keyed by URL) so a repeat run makes no API calls.
 
 ## 1. Lab goal and artifact changed
 
@@ -34,7 +35,9 @@ Other evidence:
 | Checkpoint 3: both providers and fallback | [step6_checkpoint3.png](proof_images/step6_checkpoint3.png) |
 | Checkpoint 4: OpenAI summary, then Cohere sentiment | [step7_checkpoint4.png](proof_images/step7_checkpoint4.png) |
 | Async run, 5 articles (`python summarizer.py --async`) | [step8_part1.png](proof_images/step8_part1.png), [step8_part2.png](proof_images/step8_part2.png) |
-| Checkpoint 5: pytest, 24 passed | [step9_checkpoint5.png](proof_images/step9_checkpoint5.png) |
+| Checkpoint 5: pytest, 24 passed (taken before the cache tests; 27 pass now) | [step9_checkpoint5.png](proof_images/step9_checkpoint5.png) |
+| Bonus caching, first run: 4 requests, $0.0020 | [bonus_caching_part1.png](proof_images/bonus_caching_part1.png) |
+| Bonus caching, second run: two cache hits, 0 requests, $0.0000 | [bonus_caching_part2.png](proof_images/bonus_caching_part2.png) |
 
 ## 3. Final output
 
@@ -68,4 +71,4 @@ Never put placeholder values in `.env`. Tools can load it over my real environme
 
 ## Reflection
 
-The main challenge was keeping the pipeline running when an API call failed. In the async run, OpenAI returned an authentication error, and the fallback to Cohere produced summaries and sentiment analyses for all five articles. After I fixed the cause, the final run used OpenAI for summaries and Cohere for sentiment. The 24 offline tests helped me verify fallback and concurrent processing independently of the live services. I learned to test provider failures alongside successful responses. Next, I would validate the category at the prompt so entering several categories together gives clear feedback.
+The main challenge was keeping the pipeline running when an API call failed. In the async run, OpenAI returned an authentication error, and the fallback to Cohere produced summaries and sentiment analyses for all five articles. After I fixed the cause, the final run used OpenAI for summaries and Cohere for sentiment. The 27 offline tests helped me verify fallback, concurrent processing, and the bonus cache independently of the live services. With the cache, my second run made 0 API requests. I learned to test provider failures alongside successful responses. Next, I would validate the category at the prompt so entering several categories together gives clear feedback.

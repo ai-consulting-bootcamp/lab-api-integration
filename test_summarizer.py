@@ -1,6 +1,7 @@
 ﻿"""Offline unit tests for the news summarizer."""
 
 import asyncio
+import json
 import runpy
 from pathlib import Path
 from types import SimpleNamespace
@@ -53,8 +54,8 @@ def providers(mock_clients, monkeypatch):
 
 
 @pytest.fixture
-def summarizer(mock_clients):
-    return NewsSummarizer()
+def summarizer(mock_clients, tmp_path):
+    return NewsSummarizer(cache_path=tmp_path / "cache.json")
 
 
 @pytest.mark.parametrize("name", TEST_SETTINGS)
@@ -284,9 +285,50 @@ class TestNewsSummarizer:
         assert summarize.call_args_list == [call(article), call({}), call(last_article)]
 
 
-def test_async_batch_limits_concurrency_and_preserves_input_order(mock_clients):
+class TestArticleCache:
+    def test_first_call_stores_summary_and_sentiment(self, summarizer, article, tmp_path):
+        with (
+            patch.object(summarizer.llm_providers, "ask_openai", return_value="Test summary"),
+            patch.object(summarizer.llm_providers, "ask_cohere", return_value="Neutral"),
+        ):
+            summarizer.summarize_article(article)
+
+        cache = json.loads((tmp_path / "cache.json").read_text(encoding="utf-8"))
+        assert cache == {article["url"]: {"summary": "Test summary", "sentiment": "Neutral"}}
+
+    def test_second_call_uses_persisted_cache_without_provider_calls(
+        self, summarizer, article, tmp_path
+    ):
+        with (
+            patch.object(summarizer.llm_providers, "ask_openai", return_value="Test summary"),
+            patch.object(summarizer.llm_providers, "ask_cohere", return_value="Neutral"),
+        ):
+            first_result = summarizer.summarize_article(article)
+
+        fresh_summarizer = NewsSummarizer(cache_path=tmp_path / "cache.json")
+        with (
+            patch.object(fresh_summarizer.llm_providers, "ask_openai") as openai,
+            patch.object(fresh_summarizer.llm_providers, "ask_cohere") as cohere,
+        ):
+            assert fresh_summarizer.summarize_article(article) == first_result
+
+        openai.assert_not_called()
+        cohere.assert_not_called()
+
+    def test_failed_sentiment_is_not_stored(self, summarizer, article, tmp_path):
+        with (
+            patch.object(summarizer.llm_providers, "ask_openai", return_value="Test summary"),
+            patch.object(summarizer.llm_providers, "ask_cohere", side_effect=RuntimeError),
+        ):
+            result = summarizer.summarize_article(article)
+
+        assert result["sentiment"] == "Unable to analyze sentiment"
+        assert not (tmp_path / "cache.json").exists()
+
+
+def test_async_batch_limits_concurrency_and_preserves_input_order(mock_clients, tmp_path):
     async def verify():
-        summarizer = AsyncNewsSummarizer()
+        summarizer = AsyncNewsSummarizer(cache_path=tmp_path / "cache.json")
         first_started = asyncio.Event()
         second_finished = asyncio.Event()
         completed = []
