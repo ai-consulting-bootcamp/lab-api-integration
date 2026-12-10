@@ -31,7 +31,7 @@ class Config:
     # Cost control
     DAILY_BUDGET = float(os.getenv("DAILY_BUDGET", "5.00"))
 
-        # Standard API pricing in USD per million tokens
+    # Standard API pricing in USD per million tokens
     PRICING = {
         "openai": {
             "input": 0.15,

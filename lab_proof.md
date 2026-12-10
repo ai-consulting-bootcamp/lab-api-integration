@@ -207,3 +207,134 @@ benchmarking. My reusable rule for future labs is
 to verify the smallest likely failure point before
 modifying code and to distinguish successful execution
 from verified output quality.
+
+## 11. Post-Review Revision and Verification
+
+### Required Fixes Addressed
+
+| Reviewer Finding | Resolution |
+|---|---|
+| Pricing comment indentation | Corrected in config.py |
+| Broad retry exception handling | Replaced with explicit SDK and network exceptions |
+| Missing .gitignore evidence | Both committed ignore files linked below |
+| Private .env not submitted | Intentionally excluded to protect credentials |
+| Cohere instead of Anthropic | Explicitly permitted by the original lab instructions |
+| Missing lab_summary.md | Reflection retained in lab_proof.md as instructed |
+
+### Optional Improvements Implemented
+
+- Explicit HTTPX dependency.
+- Eight additional regression tests.
+- Daily operational failure-monitoring statement.
+- Direct links to both .gitignore files.
+
+### Regression Test Results
+
+| Test Suite | Passed | Failed | Duration |
+|---|---:|---:|---:|
+| Original submission | 36 | 0 | 0.71s |
+| After retry implementation revision | 36 | 0 | 0.70s |
+| Expanded regression suite | 44 | 0 | 0.73s |
+
+Evidence:
+[44 passing regression tests](screenshots/14_regression_tests_after_review.png)
+
+The eight additional tests verify:
+
+- Programming errors propagate without retry or fallback.
+- OpenAI and Cohere authentication errors activate fallback
+  without unnecessary retries.
+- HTTP 429 errors can recover through retries.
+- HTTP 503 errors trigger exponential backoff.
+- Exhausted SDK retries activate fallback.
+- Budget exhaustion prevents retries and fallback.
+
+### Regression Test Debugging
+
+Four new OpenAI regression tests initially failed because
+generic mocked HTTP objects did not satisfy the installed
+SDK's exception-construction requirements. The fixtures
+were corrected to use native HTTP request and response
+objects without making network calls. All 44 tests
+subsequently passed.
+
+The lesson is to distinguish test-fixture failures from
+application failures and use SDK-compatible objects when
+testing exception construction.
+
+### Security Verification
+
+Committed security artifacts:
+
+- [Root .gitignore](.gitignore)
+- [Project .gitignore](news-summarizer/.gitignore)
+- [Safe .env.example](news-summarizer/.env.example)
+- [Configuration validation evidence](screenshots/01_configuration_validation.png)
+
+Previously verified results:
+
+- All required API credentials present locally.
+- All example placeholders safe.
+- Private .env ignored by Git.
+- Private .env not tracked.
+- Python and pytest cache files ignored.
+- No exact API key values found in the pre-commit scan.
+
+The private .env is intentionally not submitted.
+
+### Provider Selection Clarification
+
+The original lab instructions explicitly permit alternative
+LLM providers under Scenario - Note on LLM Providers and
+recommend Cohere as an alternative for testing.
+
+OpenAI and Cohere therefore remain the selected providers.
+The environment variables, dependencies, configuration,
+implementation and tests consistently reflect this choice.
+
+The learning reflection remains in Section 10 of this file,
+in accordance with the original submission instructions.
+
+### Daily Operational Monitoring
+
+The first failure mode I would monitor in a daily workflow
+is API quota exhaustion or rate-limit rejection (HTTP 429),
+particularly for the Cohere trial account. I would track
+retry frequency, fallback activation, failed article counts
+and accumulated token costs, with alerts when configured
+thresholds are exceeded.
+
+### Post-Review Live Execution
+
+Following the retry exception-handling revision and
+successful completion of all 44 automated tests,
+the application was tested against the live APIs.
+
+Command: `python news-summarizer/main.py`
+
+Input: science news, 3 articles, asynchronous processing.
+
+| Metric | Actual Result |
+|---|---:|
+| Articles retrieved | 3 |
+| Successful articles | 3 |
+| Failed articles | 0 |
+| Success rate | 100% |
+| Processing time | 9.52 seconds |
+| OpenAI requests | 3 |
+| Cohere requests | 3 |
+| Total requests | 6 |
+| Input tokens | 846 |
+| Output tokens | 369 |
+| Total tokens | 1215 |
+| OpenAI estimated cost | $0.000175 |
+| Cohere estimated cost | $0.002890 |
+| Total estimated cost | $0.003065 |
+| Estimated cost per article | $0.001022 |
+
+No provider fallback was required during this live run.
+The revised fallback and retry behaviour was verified
+separately through mocked regression tests.
+
+Evidence:
+[Post-review live execution](screenshots/15_live_execution_after_review.png)

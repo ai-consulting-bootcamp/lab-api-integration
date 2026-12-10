@@ -21,8 +21,10 @@ The application combines:
 - Synchronous and asynchronous processing.
 - Automated unit testing.
 
-Cohere replaces Anthropic, as permitted by the
-Ironhack lab instructions.
+Cohere intentionally replaces Anthropic, as permitted by the
+original Ironhack instructions under Scenario - Note on LLM Providers.
+The instructions explicitly permit alternative LLM providers and
+recommend Cohere as an alternative for testing.
 
 ## 2. Application Architecture
 
@@ -127,7 +129,7 @@ Git commits or documentation.
 | Estimated budget threshold | USD 5.00 |
 | OpenAI application rate limit | 500 RPM |
 | Cohere application rate limit | 20 RPM |
-| NewsAPI application rate limit | 100 RPM |
+| NewsAPI application rate limit | 10 RPM |
 | Maximum concurrent articles | 3 |
 | Maximum output tokens per LLM request | 200 |
 
@@ -220,7 +222,7 @@ python -m pytest news-summarizer/test_summarizer.py -v
 Actual result:
 
 ```text
-36 passed in 0.71s
+44 passed in 0.73s
 ```
 
 | Test Category | Passed |
@@ -233,7 +235,8 @@ Actual result:
 | Rate limiting | 3/3 |
 | News summarizer | 4/4 |
 | Asynchronous processing | 4/4 |
-| **Total** | **36/36** |
+| Retry exception regression tests | 8/8 |
+| **Total** | **44/44** |
 
 External API operations are mocked during unit testing.
 
@@ -356,3 +359,33 @@ Supporting screenshots are located in `screenshots/`.
 The original lab requires a pull request from the fork
 to the upstream Ironhack repository. Reviewer feedback
 should be addressed through updates to the same PR.
+
+## 15. Post-Review Improvements
+
+Following the first AI reviewer assessment:
+
+- Corrected the pricing comment indentation in `config.py`.
+- Replaced broad exception handling in the retry mechanism
+  with explicit SDK and network exception types.
+- Added HTTPX as a direct dependency.
+- Added eight regression tests covering programming errors,
+  authentication failures, rate limits, exponential backoff,
+  retry exhaustion, fallback and budget exhaustion.
+- All 44 automated tests passed in 0.73 seconds.
+
+The original submission passed 36 tests in 0.71 seconds.
+The additional tests strengthen the verification of
+exception classification and provider resilience.
+
+Evidence: [Post-review regression tests](screenshots/14_regression_tests_after_review.png).
+
+### Repository Security
+
+- [Root .gitignore](.gitignore)
+- [Project .gitignore](news-summarizer/.gitignore)
+- [Safe environment template](news-summarizer/.env.example)
+
+The private `.env` file is intentionally excluded from
+GitHub. The learning reflection is located in
+[lab_proof.md](lab_proof.md), as required by the original
+submission instructions.

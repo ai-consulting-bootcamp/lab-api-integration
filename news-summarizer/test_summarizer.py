@@ -4,7 +4,9 @@ import asyncio
 import pytest
 import requests
 
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, patch, call
+from openai import APIStatusError
+from cohere.core.api_error import ApiError
 
 from config import Config
 from news_api import NewsAPI
@@ -813,7 +815,188 @@ class TestAsyncNewsSummarizer:
 
 
 # ==========================================
-# 10. RUN TESTS
+# 10. RETRY EXCEPTION REGRESSION TESTS
+# Added following AI reviewer feedback
+# ==========================================
+
+class TestRetryExceptionHandling:
+    """Verify error classification at the SDK boundary."""
+
+    @staticmethod
+    def _openai_error(status_code):
+        # Construct real HTTP objects locally, without network access.
+        # OpenAI 3.x in the lab environment uses httpx2 internally.
+        try:
+            import httpx2 as http_client
+        except ImportError:
+            import httpx as http_client
+
+        request = http_client.Request(
+            "POST", "https://example.com/v1/chat/completions"
+        )
+        response = http_client.Response(
+            status_code,
+            request=request,
+            json={"error": {"message": "Simulated error"}}
+        )
+        return APIStatusError(
+            "Simulated OpenAI HTTP error",
+            response=response,
+            body={"message": "Simulated error"}
+        )
+
+    @staticmethod
+    def _cohere_error(status_code):
+        return ApiError(
+            status_code=status_code,
+            body={"message": "Simulated error"}
+        )
+
+    @staticmethod
+    def _openai_response():
+        response = Mock()
+        response.choices = [Mock(message=Mock(content="OpenAI response"))]
+        response.usage.prompt_tokens = 20
+        response.usage.completion_tokens = 30
+        return response
+
+    @staticmethod
+    def _cohere_response():
+        response = Mock()
+        response.message.content = [Mock(text="Cohere response")]
+        response.usage.billed_units.input_tokens = 20
+        response.usage.billed_units.output_tokens = 30
+        return response
+
+    @pytest.fixture(autouse=True)
+    def fixed_retry_settings(self, monkeypatch):
+        """Use deterministic retry and budget settings for these tests."""
+        monkeypatch.setattr(Config, "MAX_RETRIES", 3)
+        monkeypatch.setattr(Config, "DAILY_BUDGET", 5.0)
+
+    def test_programming_error_propagates(self, providers):
+        primary = providers.openai_client.chat.completions.create
+        secondary = providers.cohere_client.chat
+        error = TypeError("Simulated programming error")
+        # Even a programming error carrying a status_code is not retryable.
+        error.status_code = 429
+        primary.side_effect = error
+
+        with patch("llm_providers.time.sleep") as sleep:
+            with pytest.raises(TypeError) as caught:
+                providers.ask_with_fallback("Test prompt")
+
+        assert caught.value is error
+        primary.assert_called_once()
+        secondary.assert_not_called()
+        sleep.assert_not_called()
+
+    def test_openai_authentication_failure_falls_back(self, providers):
+        primary = providers.openai_client.chat.completions.create
+        secondary = providers.cohere_client.chat
+        primary.side_effect = self._openai_error(401)
+        secondary.return_value = self._cohere_response()
+
+        with patch("llm_providers.time.sleep") as sleep:
+            result = providers.ask_with_fallback("Test prompt")
+
+        assert result == {"provider": "cohere", "response": "Cohere response", "fallback_used": True}
+        primary.assert_called_once()
+        secondary.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_cohere_authentication_failure_falls_back(self, providers):
+        primary = providers.cohere_client.chat
+        secondary = providers.openai_client.chat.completions.create
+        primary.side_effect = self._cohere_error(401)
+        secondary.return_value = self._openai_response()
+
+        with patch("llm_providers.time.sleep") as sleep:
+            result = providers.ask_with_fallback("Test prompt", primary="cohere")
+
+        assert result == {"provider": "openai", "response": "OpenAI response", "fallback_used": True}
+        primary.assert_called_once()
+        secondary.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_openai_rate_limit_recovers(self, providers):
+        primary = providers.openai_client.chat.completions.create
+        primary.side_effect = [self._openai_error(429), self._openai_response()]
+
+        with patch("llm_providers.time.sleep") as sleep:
+            result = providers.ask_with_fallback("Test prompt")
+
+        assert result["response"] == "OpenAI response"
+        assert result["provider"] == "openai"
+        assert result["fallback_used"] is False
+        assert primary.call_count == 2
+        providers.cohere_client.chat.assert_not_called()
+        sleep.assert_called_once_with(1)
+
+    def test_cohere_rate_limit_recovers(self, providers):
+        primary = providers.cohere_client.chat
+        primary.side_effect = [self._cohere_error(429), self._cohere_response()]
+
+        with patch("llm_providers.time.sleep") as sleep:
+            result = providers.ask_with_fallback("Test prompt", primary="cohere")
+
+        assert result["response"] == "Cohere response"
+        assert result["provider"] == "cohere"
+        assert result["fallback_used"] is False
+        assert primary.call_count == 2
+        providers.openai_client.chat.completions.create.assert_not_called()
+        sleep.assert_called_once_with(1)
+
+    def test_server_error_exponential_backoff(self, providers):
+        primary = providers.openai_client.chat.completions.create
+        primary.side_effect = [
+            self._openai_error(503),
+            self._openai_error(503),
+            self._openai_response()
+        ]
+
+        with patch("llm_providers.time.sleep") as sleep:
+            result = providers.ask_with_fallback("Test prompt")
+
+        assert result["response"] == "OpenAI response"
+        assert result["fallback_used"] is False
+        assert primary.call_count == 3
+        assert sleep.call_args_list == [call(1), call(2)]
+        providers.cohere_client.chat.assert_not_called()
+
+    def test_sdk_retry_exhaustion_activates_fallback(self, providers):
+        primary = providers.openai_client.chat.completions.create
+        secondary = providers.cohere_client.chat
+        primary.side_effect = self._openai_error(429)
+        secondary.return_value = self._cohere_response()
+
+        with patch("llm_providers.time.sleep") as sleep:
+            result = providers.ask_with_fallback("Test prompt")
+
+        assert result["provider"] == "cohere"
+        assert result["response"] == "Cohere response"
+        assert result["fallback_used"] is True
+        assert primary.call_count == 3
+        secondary.assert_called_once()
+        assert sleep.call_args_list == [call(1), call(2)]
+
+    def test_budget_exhaustion_never_retries_or_falls_back(self, providers):
+        providers.cost_tracker.total_cost = Config.DAILY_BUDGET
+
+        with patch.object(providers, "ask_cohere", wraps=providers.ask_cohere) as secondary, \
+             patch("llm_providers.time.sleep") as sleep:
+            with pytest.raises(BudgetExceededError):
+                providers.ask_with_fallback("Test prompt", primary="openai")
+
+        secondary.assert_not_called()
+        providers.openai_client.chat.completions.create.assert_not_called()
+        providers.cohere_client.chat.assert_not_called()
+        providers.openai_limiter.wait.assert_not_called()
+        sleep.assert_not_called()
+
+
+# ==========================================
+# 11. RUN TESTS
 # Ironhack Checkpoint 5
 # ==========================================
 

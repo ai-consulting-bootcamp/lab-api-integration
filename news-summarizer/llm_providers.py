@@ -7,7 +7,9 @@ import tiktoken
 import cohere
 import httpx
 
-from openai import OpenAI, APIConnectionError
+from openai import OpenAI, APIConnectionError, APIStatusError
+from cohere.core.api_error import ApiError
+
 from config import Config
 
 
@@ -259,10 +261,11 @@ class LLMProviders:
 
     # --------------------------------------
     # Retry mechanism
+    # Revised following AI reviewer feedback
     # --------------------------------------
 
     def _execute_with_retry(self, operation, provider):
-        """Retry temporary API failures."""
+        """Retry known temporary API and network failures."""
 
         for attempt in range(1, Config.MAX_RETRIES + 1):
 
@@ -275,7 +278,14 @@ class LLMProviders:
                 # Never retry an exhausted budget
                 raise
 
-            except Exception as error:
+            except (
+                APIConnectionError,
+                APIStatusError,
+                ApiError,
+                httpx.TransportError,
+                TimeoutError,
+                ConnectionError
+            ) as error:
 
                 status_code = getattr(
                     error, "status_code", None
@@ -298,15 +308,14 @@ class LLMProviders:
                     )
                 )
 
-                # Do not hide programming errors
-                if status_code is None and not temporary_error:
-                    raise
-
                 print(
                     f"{provider}: attempt "
                     f"{attempt}/{Config.MAX_RETRIES} failed "
                     f"({type(error).__name__})"
                 )
+
+                # Permanent API failures or exhausted retries
+                # activate the provider fallback mechanism.
 
                 if (
                     not temporary_error
@@ -317,11 +326,16 @@ class LLMProviders:
                         f"{provider} request failed"
                     ) from error
 
+                # Exponential backoff for temporary failures
+
                 wait_time = 2 ** (attempt - 1)
 
                 print(f"Retrying in {wait_time}s...")
 
                 time.sleep(wait_time)
+
+            # Unexpected programming errors are deliberately
+            # not caught by the retry mechanism.
 
     # --------------------------------------
     # OpenAI
