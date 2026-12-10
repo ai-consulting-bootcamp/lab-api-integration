@@ -6,26 +6,34 @@ The goal was to build a news summarizer that retrieves articles, sends text to L
 
 ## Run, evidence, and final output
 
+### Updated run
+
 - Test command: `pytest test_summarizer.py -v` from `news-summarizer/`.
-  - Evidence: [pytest results screenshot](./Screenshot%202026-12-10%20164756.png)
-  - Output shown: 8 tests collected, with each test listed as `PASSED`.
+  - Evidence: [updated run screenshot 1](./Screenshot%202026-12-10%20173544.png)
+  - Output shown: `8 passed, 9 warnings in 2.00s`.
 - Main command: `python main.py` from `news-summarizer/`.
-  - Input: category `general`, `1` article, async processing `n`.
-  - Evidence: [main application screenshot](./Screenshot%202026-12-10%20164830.png)
-  - Output shown: configuration validated, News API requested 1 article, 0 articles were fetched, and processing completed.
+  - Input: category `technology`, `5` articles, async processing `n`.
+  - Evidence: [updated run screenshot 1](./Screenshot%202026-12-10%20173544.png), [updated report screenshot 2](./Screenshot%202026-12-10%20173613.png), and [updated cost summary screenshot 3](./Screenshot%202026-12-10%20173634.png).
+  - Output shown: configuration was validated, 5 articles were fetched, and 4 articles produced summaries and sentiment results. One article failed with `'NoneType' object is not subscriptable`, but processing continued.
+  - Cost summary: 8 provider requests, `$0.0042` total cost, 1,491 total tokens (962 input and 529 output), and `$0.000523` average cost per request. The application finished with `Processing complete!`.
+
+### Earlier run
+
+- The earlier test evidence is available in the [original pytest screenshot](./Screenshot%202026-12-10%20164756.png).
+- The earlier main-app run used category `general`, requested `1` article, and received `0` articles; it is available in the [original main application screenshot](./Screenshot%202026-12-10%20164830.png).
 
 ## Required reflection
 
-1. **Multi-provider integration:** The summarizer separates news retrieval, LLM calls, and orchestration, so provider-specific code stays in `llm_providers.py` while `summarizer.py` passes article text between steps.
-2. **Fallback logic:** The code has a fallback path when the primary summarization provider fails. The captured run did not trigger a provider failure, so fallback behavior still needs a dedicated failure test or run for stronger evidence.
-3. **Cost tracking:** `CostTracker` records requests, token counts, and estimated cost. The unit tests verify that costs and budget checks work; a live article-processing cost was not produced because the run fetched no articles.
-4. **Rate limiting:** The provider and News API classes track the time between requests. No rate-limit error appeared in the captured run.
-5. **Code quality:** Mock-based tests made it possible to test API boundaries without making real provider calls. A reusable rule for the next lab is to test each external boundary with mocks before depending on a live API response.
+1. **Multi-provider integration:** The updated run shows OpenAI generating summaries and Cohere analyzing sentiment for the successfully processed articles. Separating retrieval, provider calls, and orchestration keeps those responsibilities manageable.
+2. **Fallback logic:** The code has a fallback path when the primary summarization provider fails. The screenshots do not show that fallback activating; the observed failure was an article-data error, which was caught so the remaining articles could continue.
+3. **Cost tracking:** `CostTracker` recorded 8 requests, 1,491 tokens, and an estimated total cost of `$0.0042` in the updated live run. The tests also verify request totals and budget checks.
+4. **Rate limiting:** The provider and News API classes track the time between requests. No rate-limit error appeared in either captured run.
+5. **Code quality:** The updated test run passed all 8 tests, although pytest reported 9 warnings. The article-level exception handling allowed 4 valid articles to complete instead of stopping the whole batch.
 
 ## Failure or limitation
 
-The first command shown in the main-app screenshot reports an `ImportError` for `AsyncNewsSummarizer`; the subsequent synchronous run completed after the import was adjusted. The successful run requested only one article and received none, so it does not demonstrate processing 3–5 articles or a generated news report. The next check should be to verify the News API response/key and run the application with 3–5 available articles.
+The earlier main-app screenshot reports an `ImportError` for `AsyncNewsSummarizer`, but the newer synchronous run completed successfully after the import was adjusted. The newer run met the 3-5 article requirement by fetching 5 technology articles, but one article still failed with `'NoneType' object is not subscriptable`, so only 4 reports were generated. The next improvement should validate article fields before processing and add a regression test for incomplete API data.
 
 ## Short reflection
 
-The main challenge was connecting external APIs while keeping tests deterministic and secrets in environment variables. I addressed this by separating provider modules, mocking API calls in `test_summarizer.py`, and adding cost and rate-limit tracking. I learned that a passing mocked test suite does not prove that a live API run will return usable data; I would improve the project by adding an explicit empty-response test and a reproducible fixture for the 3–5 article demonstration.
+The main challenge was connecting external APIs while keeping tests deterministic and secrets in environment variables. The updated run confirmed that the live pipeline can fetch and process a 5-article batch, track costs, and continue after one malformed article. I learned that both mocked tests and defensive validation are needed because a passing test suite does not guarantee complete live API data; I would add an explicit incomplete-article test and demonstrate the fallback path separately.
