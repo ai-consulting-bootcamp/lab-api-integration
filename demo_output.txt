@@ -1,0 +1,66 @@
+
+OFFLINE DEMONSTRATION
+Synthetic articles and mocked providers — no external API calls.
+
+
+======================================================================
+TWO BRAINS, ZERO SINGLE POINT OF FAILURE
+MULTI-PROVIDER NEWS SUMMARIZER
+======================================================================
+
+Loading application configuration...
+Configuration loaded successfully.
+
+Fetching up to 3 headlines...
+Successfully retrieved 3 articles.
+
+======================================================================
+NEWS SUMMARY REPORT
+======================================================================
+
+1. Renewable Energy Investment Reaches New High
+   Source: Demo News
+   Published: 2026-12-09T10:00:00Z
+   Summary provider: openai
+   URL: https://example.com/renewable-energy
+
+   SUMMARY:
+   SIMULATED SUMMARY: Renewable Energy Investment Reaches New High. This demonstration uses a mocked OpenAI response to illustrate the summarization workflow.
+
+   SENTIMENT:
+   Overall sentiment: neutral. Confidence: 85%. Key emotional tone: informative. (Simulated Cohere response)
+
+2. European Cities Expand Public Transport
+   Source: Demo News
+   Published: 2026-12-09T11:00:00Z
+   Summary provider: openai
+   URL: https://example.com/public-transport
+
+   SUMMARY:
+   SIMULATED SUMMARY: European Cities Expand Public Transport. This demonstration uses a mocked OpenAI response to illustrate the summarization workflow.
+
+   SENTIMENT:
+   Overall sentiment: neutral. Confidence: 85%. Key emotional tone: informative. (Simulated Cohere response)
+
+3. Technology Companies Increase AI Research
+   Source: Demo News
+   Published: 2026-12-09T12:00:00Z
+   Summary provider: openai
+   URL: https://example.com/ai-research
+
+   SUMMARY:
+   SIMULATED SUMMARY: Technology Companies Increase AI Research. This demonstration uses a mocked OpenAI response to illustrate the summarization workflow.
+
+   SENTIMENT:
+   Overall sentiment: neutral. Confidence: 85%. Key emotional tone: informative. (Simulated Cohere response)
+
+======================================================================
+COST SUMMARY
+======================================================================
+Total requests: 6
+Total estimated cost: $0.000123
+Total tokens: 1,200
+Average cost per request: $0.000021
+======================================================================
+
+Application completed successfully.
