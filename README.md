@@ -2,6 +2,8 @@
 
 The app fetches headlines from NewsAPI, asks OpenAI to summarize each article, and uses Cohere to analyze each summary's sentiment. If OpenAI fails to summarize an article, the app tries Cohere. The terminal report includes the headlines, summaries, sentiment, and estimated token costs. Results are cached by article URL, so the same article is never analyzed twice.
 
+**Provider choice:** the lab instructions say OpenAI and Anthropic "are suggestions" and that you can use another provider, with Cohere named as a free alternative. This project uses Cohere in place of Anthropic. `COHERE_API_KEY` replaces `ANTHROPIC_API_KEY`.
+
 ## Setup
 
 From the repository folder in PowerShell, create a virtual environment and install the dependencies. The lab was verified with Python 3.14.6. If the project already has a `.venv`, skip the first command.

@@ -1,9 +1,9 @@
 ﻿## Start here
 
-- [ ] Only lab files are in this repo. No secrets are committed: `.env` is ignored and `.env.example` has placeholders.
-- [ ] `lab_proof.md` is the entry point.
-- [ ] First command: `.\.venv\Scripts\python.exe -m pytest test_summarizer.py -v` (mocked APIs, no keys needed).
-- [ ] Then run the app: `.\.venv\Scripts\python.exe main.py` and enter `health`, `3`, and `y`.
+- [x] Only lab files are in this repo. No secrets are committed: `.env` is ignored and `.env.example` has placeholders.
+- [x] `lab_proof.md` is the entry point.
+- [x] First command: `.\.venv\Scripts\python.exe -m pytest test_summarizer.py -v` (mocked APIs, no keys needed). Result: 27 passed.
+- [x] Then run the app: `.\.venv\Scripts\python.exe main.py` and enter `health`, `3`, and `y`. Result in section 2.
 
 ## What changed
 
@@ -12,13 +12,27 @@
 - Wrote 27 offline tests. Added an async path that runs after the sync path.
 - Bonus challenge 1: added an article cache (`cache.json`, keyed by URL) so a repeat run makes no API calls.
 
+## Required deliverables map
+
+| Required by the lab | Where |
+| --- | --- |
+| Source files | `config.py`, `news_api.py`, `llm_providers.py`, `summarizer.py`, `test_summarizer.py`, `main.py` |
+| Configuration files | `requirements.txt`, `.gitignore`, `.env.example` |
+| `README.md` (what it does, setup, run, example output, cost analysis) | [README.md](README.md) |
+| One short reflective paragraph in `lab_proof.md` | the "Reflection" section below |
+| `pytest` passing | [step9_checkpoint5.png](proof_images/step9_checkpoint5.png) |
+| Main app processing 3 to 5 articles | [3 articles](proof_images/step10_checkpoint6_part1.png), [5 articles](proof_images/step8_part1.png) |
+| Optional extras | async path (section 2), bonus article cache (section 2) |
+
+There is no `lab_summary.md`. The lab instructions put the reflection paragraph in this file.
+
 ## 1. Lab goal and artifact changed
 
 Goal: build a multi-provider news summarizer with fallback, rate limits, and cost tracking.
 
 Files I wrote: `config.py`, `news_api.py`, `llm_providers.py`, `summarizer.py`, `main.py`, `test_summarizer.py`.
 
-I used Cohere in place of Anthropic, as the lab allows.
+**Provider choice:** I used Cohere in place of Anthropic. The lab's note on LLM providers says OpenAI and Anthropic "are suggestions", that I can use another provider, and it names Cohere as a free alternative. `COHERE_API_KEY` replaces `ANTHROPIC_API_KEY`, and the Cohere client, model, rate limit, tests, and fallback logic follow the same design the lab describes for Anthropic.
 
 ## 2. One run and its evidence
 
