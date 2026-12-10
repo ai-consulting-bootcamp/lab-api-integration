@@ -79,7 +79,9 @@ Total tokens: 1,552
 ```
 
 All evidence files:
-- [`evidence/run_tests.txt`](./evidence/run_tests.txt): pytest output (this run had 10 tests; the 11th, for the null bug, was added afterwards)
+- [`evidence/screenshots/pytest_11_passed.png`](./evidence/screenshots/pytest_11_passed.png): screenshot, 11 tests passed
+- [`evidence/screenshots/main_app_run.png`](./evidence/screenshots/main_app_run.png): screenshot, end of the `main.py` run with the cost summary
+- [`evidence/run_tests.txt`](./evidence/run_tests.txt): earlier pytest text output (10 tests, before the null-bug test was added)
 - [`evidence/run_summarizer.txt`](./evidence/run_summarizer.txt): normal run (OpenAI → Cohere)
 - [`evidence/run_fallback.txt`](./evidence/run_fallback.txt): OpenAI broken, Cohere does everything
 - [`evidence/run_main_bug.txt`](./evidence/run_main_bug.txt): the run that crashed on a `null` article (before the fix)

@@ -9,7 +9,15 @@ Goal: a news summarizer with two LLM providers and no single point of failure. O
 - Input: `python main.py` → category `health`, `4` articles, async `y`.
 - Evidence: [`evidence/run_main.txt`](./evidence/run_main.txt): 4 of 4 articles, 8 requests, $0.0044.
 - Fallback input: `OPENAI_API_KEY=sk-broken python summarizer.py`. Evidence: [`evidence/run_fallback.txt`](./evidence/run_fallback.txt). OpenAI returned 401, Cohere wrote both summaries and both sentiments, and the report was complete.
-- Tests: `pytest test_summarizer.py -v` → all passed ([`evidence/run_tests.txt`](./evidence/run_tests.txt)).
+- Tests: `pytest test_summarizer.py -v` → 11 passed, including the regression test for the null bug.
+
+**Screenshot: pytest, 11 passed**
+
+![pytest: 11 passed](./evidence/screenshots/pytest_11_passed.png)
+
+**Screenshot: main app, 4 health articles, end of report and cost summary**
+
+![main.py run: articles 3-4 and cost summary](./evidence/screenshots/main_app_run.png)
 
 ## 3. Final output
 A report with title, source, URL, an OpenAI summary and a Cohere sentiment for each article. Example: "Which Cancer Will We Beat Next?" → Positive (85%), hopeful. Cost summary: 8 requests, 1,552 tokens, $0.0044.
