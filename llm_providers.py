@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 import json
 import math
+import threading
 import time
 from typing import Any
 
@@ -126,6 +127,47 @@ class CostTracker:
 
     def __init__(self) -> None:
         self.requests: list[dict[str, Any]] = []
+        self._lock = threading.RLock()
+        self._reservations: dict[int, float] = {}
+        self._next_reservation_id = 1
+
+    def reserve_budget(
+        self,
+        model: str,
+        input_tokens: int,
+        max_output_tokens: int,
+        daily_budget: float,
+    ) -> int:
+        """Reserve a conservative estimate before a concurrent request starts."""
+        pricing = PRICING.get(model)
+        if pricing is None:
+            raise BudgetTrackingUnavailableError(
+                "Cannot check the configured budget because a model has no pricing entry."
+            )
+        reservation = (
+            input_tokens / 1_000_000 * pricing["input"]
+            + max_output_tokens / 1_000_000 * pricing["output"]
+        )
+        with self._lock:
+            committed = self._total_cost_unlocked()
+            if committed is None:
+                raise BudgetTrackingUnavailableError(
+                    "Cannot check the configured budget because a model has no pricing entry."
+                )
+            reserved = sum(self._reservations.values())
+            if committed + reserved + reservation >= daily_budget:
+                raise BudgetLimitError(
+                    "The configured daily budget estimate has been reached."
+                )
+            reservation_id = self._next_reservation_id
+            self._next_reservation_id += 1
+            self._reservations[reservation_id] = reservation
+            return reservation_id
+
+    def release_reservation(self, reservation_id: int) -> None:
+        """Release a failed or completed request's in-flight budget estimate."""
+        with self._lock:
+            self._reservations.pop(reservation_id, None)
 
     def track_request(
         self,
@@ -141,6 +183,7 @@ class CostTracker:
         input_token_source: str | None = None,
         output_token_source: str | None = None,
         cost_basis: str | None = None,
+        reservation_id: int | None = None,
     ) -> float | None:
         """Record one billable call; unknown pricing stays unknown, not zero."""
         if cost_input_tokens is None:
@@ -175,55 +218,66 @@ class CostTracker:
                 + (cost_output_tokens / 1_000_000) * pricing["output"]
             )
 
-        self.requests.append(
-            {
-                "provider": provider,
-                "model": model,
-                "input_tokens": input_tokens,
-                "output_tokens": output_tokens,
-                "input_tokens_estimated": input_tokens_estimated,
-                "output_tokens_estimated": output_tokens_estimated,
-                "input_token_source": input_source,
-                "output_token_source": output_source,
-                "cost_input_tokens": cost_input_tokens,
-                "cost_output_tokens": cost_output_tokens,
-                "cost_basis": cost_basis if cost is not None else "unavailable",
-                "estimated_cost_usd": cost,
-            }
-        )
+        with self._lock:
+            if reservation_id is not None:
+                self._reservations.pop(reservation_id, None)
+            self.requests.append(
+                {
+                    "provider": provider,
+                    "model": model,
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "input_tokens_estimated": input_tokens_estimated,
+                    "output_tokens_estimated": output_tokens_estimated,
+                    "input_token_source": input_source,
+                    "output_token_source": output_source,
+                    "cost_input_tokens": cost_input_tokens,
+                    "cost_output_tokens": cost_output_tokens,
+                    "cost_basis": cost_basis if cost is not None else "unavailable",
+                    "estimated_cost_usd": cost,
+                }
+            )
         return cost
 
-    @property
-    def total_cost(self) -> float | None:
-        """Return the cumulative estimate, or None if any request is unpriced."""
+    def _total_cost_unlocked(self) -> float | None:
         if any(request["estimated_cost_usd"] is None for request in self.requests):
             return None
         return sum(request["estimated_cost_usd"] for request in self.requests)
 
+    @property
+    def total_cost(self) -> float | None:
+        """Return the cumulative estimate, or None if any request is unpriced."""
+        with self._lock:
+            return self._total_cost_unlocked()
+
     def check_budget(self, daily_budget: float) -> None:
         """Block further calls when the local estimate reaches the configured budget."""
-        if self.total_cost is None:
-            raise BudgetTrackingUnavailableError(
-                "Cannot check the configured budget because a model has no pricing entry."
-            )
-        if self.total_cost >= daily_budget:
-            raise BudgetLimitError(
-                "The configured daily budget estimate has been reached."
-            )
+        with self._lock:
+            total_cost = self._total_cost_unlocked()
+            if total_cost is None:
+                raise BudgetTrackingUnavailableError(
+                    "Cannot check the configured budget because a model has no pricing entry."
+                )
+            if total_cost + sum(self._reservations.values()) >= daily_budget:
+                raise BudgetLimitError(
+                    "The configured daily budget estimate has been reached."
+                )
 
     def get_summary(self) -> dict[str, Any]:
         """Return usage totals with explicit cost-estimate status."""
-        total_cost = self.total_cost
-        total_requests = len(self.requests)
+        with self._lock:
+            requests = list(self.requests)
+            total_cost = self._total_cost_unlocked()
+        total_requests = len(requests)
         return {
             "total_requests": total_requests,
-            "total_input_tokens": sum(r["input_tokens"] for r in self.requests),
-            "total_output_tokens": sum(r["output_tokens"] for r in self.requests),
+            "total_input_tokens": sum(r["input_tokens"] for r in requests),
+            "total_output_tokens": sum(r["output_tokens"] for r in requests),
             "estimated_input_tokens": sum(
-                r["input_tokens"] for r in self.requests if r["input_tokens_estimated"]
+                r["input_tokens"] for r in requests if r["input_tokens_estimated"]
             ),
             "estimated_output_tokens": sum(
-                r["output_tokens"] for r in self.requests if r["output_tokens_estimated"]
+                r["output_tokens"] for r in requests if r["output_tokens_estimated"]
             ),
             "estimated_production_cost_usd": total_cost,
             "total_cost": total_cost,
@@ -293,6 +347,10 @@ class LLMProviders:
         self._token_counter = token_counter or _estimated_token_count
         self._clock = clock
         self._sleep = sleeper
+        self._rate_locks = {
+            "openai": threading.Lock(),
+            "cohere": threading.Lock(),
+        }
         self._intervals = {
             "openai": 60.0 / config.OPENAI_RPM,
             "cohere": 60.0 / config.COHERE_RPM,
@@ -320,14 +378,17 @@ class LLMProviders:
         return self._cohere_client
 
     def _wait_for_rate_limit(self, provider: str) -> None:
-        now = self._clock()
-        last_call = self._last_call[provider]
-        if last_call is not None:
-            remaining = self._intervals[provider] - (now - last_call)
-            if remaining > 0:
-                self._sleep(remaining)
-                now = self._clock()
-        self._last_call[provider] = now
+        # The lock covers only rate scheduling and the required wait, never the
+        # network request. API calls from other workers can still overlap.
+        with self._rate_locks[provider]:
+            now = self._clock()
+            last_call = self._last_call[provider]
+            if last_call is not None:
+                remaining = self._intervals[provider] - (now - last_call)
+                if remaining > 0:
+                    self._sleep(remaining)
+                    now = self._clock()
+            self._last_call[provider] = now
 
     @staticmethod
     def _normalize_error(provider: str, error: Exception) -> LLMProviderError:
@@ -389,19 +450,42 @@ class LLMProviders:
 
         return ProviderPermanentError(f"{provider.title()} request failed.")
 
-    def _call_with_retries(self, provider: str, operation: Callable[[], Any]) -> Any:
+    def _call_with_retries(
+        self,
+        provider: str,
+        model: str,
+        prompt: str,
+        operation: Callable[[], Any],
+        build_result: Callable[[Any, int], ProviderResult],
+    ) -> ProviderResult:
         max_retries = self.config.MAX_RETRIES
         for attempt in range(max_retries + 1):
-            self.cost_tracker.check_budget(self.config.DAILY_BUDGET)
-            self._wait_for_rate_limit(provider)
+            estimated_input_tokens, _, _ = self._token_counter(prompt, model)
+            # One character per input token is a deliberately conservative
+            # local estimate. The output reservation matches each SDK call's
+            # 1,024-token maximum; actual provider usage reconciles it below.
+            reservation_id = self.cost_tracker.reserve_budget(
+                model,
+                max(len(prompt), estimated_input_tokens),
+                1024,
+                self.config.DAILY_BUDGET,
+            )
             try:
-                return operation()
+                self._wait_for_rate_limit(provider)
+                response = operation()
             except Exception as error:
+                self.cost_tracker.release_reservation(reservation_id)
                 normalized = self._normalize_error(provider, error)
                 if isinstance(normalized, ProviderTransientError) and attempt < max_retries:
                     self._sleep(min(0.5 * (2**attempt), 8.0))
                     continue
                 raise normalized from None
+            try:
+                return build_result(response, reservation_id)
+            finally:
+                # _build_result atomically replaces a successful reservation
+                # with the provider's usage; this is a no-op if it did so.
+                self.cost_tracker.release_reservation(reservation_id)
         raise ProviderPermanentError(f"{provider.title()} request failed.")
 
     def _choose_usage(
@@ -427,6 +511,7 @@ class LLMProviders:
         prompt: str,
         text: str,
         response: Any,
+        reservation_id: int | None = None,
     ) -> ProviderResult:
         usage = _value(response, "usage")
         if provider == "openai":
@@ -482,6 +567,7 @@ class LLMProviders:
             input_token_source=input_source,
             output_token_source=output_source,
             cost_basis=cost_basis,
+            reservation_id=reservation_id,
         )
         return ProviderResult(
             provider=provider,
@@ -524,17 +610,21 @@ class LLMProviders:
         """Generate text with OpenAI and return usage plus estimated cost."""
         selected_model = model or self.config.OPENAI_MODEL
         client = self._get_openai_client
-        response = self._call_with_retries(
+        result = self._call_with_retries(
             "openai",
+            selected_model,
+            prompt,
             lambda: client().chat.completions.create(
                 model=selected_model,
                 messages=[{"role": "user", "content": prompt}],
                 max_completion_tokens=1024,
             ),
+            lambda response, reservation_id: self._build_result(
+                "openai", selected_model, prompt,
+                self._extract_openai_text(response), response, reservation_id
+            ),
         )
-        text = self._extract_openai_text(response)
-        result = self._build_result("openai", selected_model, prompt, text, response)
-        if not text:
+        if not result.text:
             raise ProviderPermanentError("OpenAI returned no text content.")
         return result
 
@@ -554,12 +644,17 @@ class LLMProviders:
         }
         if response_format is not None:
             arguments["response_format"] = dict(response_format)
-        response = self._call_with_retries(
-            "cohere", lambda: self._get_cohere_client().chat(**arguments)
+        result = self._call_with_retries(
+            "cohere",
+            selected_model,
+            prompt,
+            lambda: self._get_cohere_client().chat(**arguments),
+            lambda response, reservation_id: self._build_result(
+                "cohere", selected_model, prompt,
+                self._extract_cohere_text(response), response, reservation_id
+            ),
         )
-        text = self._extract_cohere_text(response)
-        result = self._build_result("cohere", selected_model, prompt, text, response)
-        if not text:
+        if not result.text:
             raise ProviderPermanentError("Cohere returned no text content.")
         return result
 

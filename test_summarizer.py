@@ -1,9 +1,11 @@
 """Offline tests for runtime configuration and the NewsAPI boundary."""
 
+import asyncio
 import os
 import json
+import threading
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from cohere.errors import TooManyRequestsError, UnauthorizedError as CohereUnauthorizedError
 import pytest
@@ -14,6 +16,7 @@ import requests
 os.environ["PYTHON_DOTENV_DISABLED"] = "1"
 
 from config import Config, ConfigurationError
+import main as application
 from llm_providers import (
     AllProvidersFailedError,
     BudgetLimitError,
@@ -27,7 +30,7 @@ from llm_providers import (
     _estimated_token_count,
 )
 from news_api import NewsAPI, NewsAPIError
-from summarizer import NewsSummarizer
+from summarizer import AsyncNewsSummarizer, NewsSummarizer
 
 
 @pytest.fixture
@@ -247,13 +250,16 @@ class _FakeClock:
     def __init__(self) -> None:
         self.now = 0.0
         self.sleeps: list[float] = []
+        self._lock = threading.Lock()
 
     def __call__(self) -> float:
-        return self.now
+        with self._lock:
+            return self.now
 
     def sleep(self, duration: float) -> None:
-        self.sleeps.append(duration)
-        self.now += duration
+        with self._lock:
+            self.sleeps.append(duration)
+            self.now += duration
 
 
 def _providers(
@@ -261,12 +267,14 @@ def _providers(
     openai_client: Mock | None = None,
     cohere_client: Mock | None = None,
     clock: _FakeClock | None = None,
+    cost_tracker: CostTracker | None = None,
 ) -> LLMProviders:
     fake_clock = clock or _FakeClock()
     return LLMProviders(
         config,
         openai_client=openai_client or Mock(),
         cohere_client=cohere_client or Mock(),
+        cost_tracker=cost_tracker,
         token_counter=_test_token_counter,
         clock=fake_clock,
         sleeper=fake_clock.sleep,
@@ -538,7 +546,7 @@ def test_cost_tracker_calculates_cumulative_estimate_and_keeps_unknown_unknown()
 def test_budget_safeguard_blocks_followup_request(
     dummy_environment: dict[str, str],
 ) -> None:
-    values = dict(dummy_environment, DAILY_BUDGET="0.000001")
+    values = dict(dummy_environment, DAILY_BUDGET="0.001")
     client = Mock()
     client.chat.completions.create.return_value = _openai_response(
         input_tokens=1000, output_tokens=1000
@@ -566,12 +574,354 @@ def _article(title: str, **extra: object) -> dict[str, object]:
     }
 
 
+class _ConcurrencyProbe(AsyncNewsSummarizer):
+    """A synchronized worker probe that performs no network or SDK calls."""
+
+    def __init__(self, config: Config) -> None:
+        super().__init__(
+            config,
+            news_api=Mock(spec=NewsAPI),
+            llm_providers=_providers(config),
+        )
+        self._active_lock = threading.Lock()
+        self._active = 0
+        self.max_active = 0
+        self.started: list[str] = []
+        self.overlap = threading.Event()
+        self._first_pair = threading.Barrier(2)
+
+    def summarize_article(self, article: object) -> dict[str, str]:
+        title = str(article["title"])  # type: ignore[index]
+        with self._active_lock:
+            self._active += 1
+            self.max_active = max(self.max_active, self._active)
+            self.started.append(title)
+            sequence = len(self.started)
+            if self._active >= 2:
+                self.overlap.set()
+        try:
+            if sequence <= 2:
+                self._first_pair.wait(timeout=5)
+            return {"title": title, "status": "complete"}
+        finally:
+            with self._active_lock:
+                self._active -= 1
+
+
 def _sentiment_json(label: str = "positive") -> str:
     return (
         '{"sentiment":"'
         + label
         + '","confidence":80,"emotional_tone":"measured and hopeful"}'
     )
+
+
+def test_async_processing_completes_articles_concurrently(
+    test_config: Config,
+) -> None:
+    summarizer = _ConcurrencyProbe(test_config)
+    articles = [_article(f"Article {index}") for index in range(1, 4)]
+
+    results = asyncio.run(
+        summarizer.process_articles_async(articles, max_concurrent=2)
+    )
+
+    assert len(results) == 3
+    assert all(result["status"] == "complete" for result in results)
+    assert summarizer.overlap.is_set()
+
+
+def test_async_concurrency_is_bounded_and_result_order_is_stable(
+    test_config: Config,
+) -> None:
+    summarizer = _ConcurrencyProbe(test_config)
+    articles = [_article(f"Article {index}") for index in range(1, 7)]
+
+    results = asyncio.run(
+        summarizer.process_articles_async(articles, max_concurrent=2)
+    )
+
+    assert summarizer.max_active == 2
+    assert [result["title"] for result in results] == [
+        f"Article {index}" for index in range(1, 7)
+    ]
+
+
+def test_async_provider_rate_limit_and_aggregate_usage_are_shared(
+    dummy_environment: dict[str, str],
+) -> None:
+    clock = _FakeClock()
+    starts: list[float] = []
+    starts_lock = threading.Lock()
+    client = Mock()
+
+    def create(**_: object) -> SimpleNamespace:
+        with starts_lock:
+            starts.append(clock())
+        return _openai_response(input_tokens=12, output_tokens=5)
+
+    client.chat.completions.create.side_effect = create
+    providers = _providers(
+        _config_with(dummy_environment),
+        openai_client=client,
+        cohere_client=Mock(),
+        clock=clock,
+    )
+
+    async def request_concurrently() -> None:
+        await asyncio.gather(
+            *(
+                asyncio.to_thread(providers.ask_openai, f"Prompt {index}")
+                for index in range(3)
+            )
+        )
+
+    asyncio.run(request_concurrently())
+
+    summary = providers.cost_tracker.get_summary()
+    interval = 60.0 / providers.config.OPENAI_RPM
+    assert sorted(starts) == pytest.approx([0.0, interval, interval * 2])
+    assert clock.sleeps == pytest.approx([interval, interval])
+    assert summary["total_requests"] == 3
+    assert summary["total_input_tokens"] == 36
+    assert summary["total_output_tokens"] == 15
+    assert summary["estimated_production_cost_usd"] == pytest.approx(
+        3 * (12 * 0.15 + 5 * 0.60) / 1_000_000
+    )
+
+
+def test_async_fallback_uses_cohere_for_summary_and_sentiment(
+    dummy_environment: dict[str, str],
+) -> None:
+    values = dict(dummy_environment, MAX_RETRIES="0")
+    openai_client = Mock()
+    openai_client.chat.completions.create.side_effect = ProviderTransientError(
+        "sanitized temporary failure"
+    )
+    cohere_client = Mock()
+    cohere_client.chat.side_effect = [
+        _cohere_response("Cohere fallback summary."),
+        _cohere_response(_sentiment_json("neutral")),
+    ]
+    providers = _providers(
+        Config.from_env(values, load_dotenv_file=False),
+        openai_client,
+        cohere_client,
+    )
+    summarizer = AsyncNewsSummarizer(
+        providers.config,
+        news_api=Mock(spec=NewsAPI),
+        llm_providers=providers,
+    )
+
+    results = asyncio.run(
+        summarizer.process_articles_async([_article("Fallback article")])
+    )
+
+    assert results[0]["summary_provider"] == "cohere"
+    assert results[0]["sentiment_provider"] == "cohere"
+    assert results[0]["summary"] == "Cohere fallback summary."
+    assert openai_client.chat.completions.create.call_count == 1
+    assert cohere_client.chat.call_count == 2
+    # The failed OpenAI attempt was not billable; the two Cohere calls succeeded.
+    assert providers.cost_tracker.get_summary()["total_requests"] == 2
+
+
+def test_async_article_failure_preserves_other_results(
+    dummy_environment: dict[str, str],
+) -> None:
+    config = _config_with(dummy_environment)
+    openai_client, cohere_client = Mock(), Mock()
+    openai_client.chat.completions.create.side_effect = [
+        _openai_response("First summary."),
+        ProviderPermanentError("OpenAI rejected the request."),
+        _openai_response("Last summary."),
+    ]
+    cohere_client.chat.side_effect = [
+        _cohere_response(_sentiment_json()),
+        _cohere_response(_sentiment_json("neutral")),
+    ]
+    providers = _providers(config, openai_client, cohere_client)
+    summarizer = AsyncNewsSummarizer(
+        config, news_api=Mock(spec=NewsAPI), llm_providers=providers
+    )
+
+    results = asyncio.run(
+        summarizer.process_articles_async(
+            [_article("First"), _article("Fails"), _article("Last")],
+            max_concurrent=1,
+        )
+    )
+
+    assert [result["title"] for result in results] == ["First", "Last"]
+    assert summarizer.failures == [
+        {"title": "Fails", "error": "OpenAI rejected the request."}
+    ]
+
+
+def test_async_budget_reservations_block_additional_concurrent_requests(
+    dummy_environment: dict[str, str],
+) -> None:
+    values = dict(dummy_environment, MAX_RETRIES="0", DAILY_BUDGET="0.015")
+    rejected = threading.Event()
+    request_started = threading.Event()
+    release_request = threading.Event()
+
+    class SignallingCostTracker(CostTracker):
+        def reserve_budget(
+            self, model: str, input_tokens: int, max_output_tokens: int,
+            daily_budget: float,
+        ) -> int:
+            try:
+                return super().reserve_budget(
+                    model, input_tokens, max_output_tokens, daily_budget
+                )
+            except BudgetLimitError:
+                rejected.set()
+                raise
+
+    def delayed_response(**_: object) -> SimpleNamespace:
+        request_started.set()
+        if not release_request.wait(timeout=5):
+            raise RuntimeError("test synchronization timed out")
+        return _cohere_response(
+            _sentiment_json(), input_tokens=10, output_tokens=5,
+            billed_input_tokens=10, billed_output_tokens=5,
+        )
+
+    openai_client, cohere_client = Mock(), Mock()
+    openai_client.chat.completions.create.side_effect = [
+        _openai_response("Summary one.", input_tokens=10, output_tokens=2),
+        _openai_response("Summary two.", input_tokens=10, output_tokens=2),
+    ]
+    cohere_client.chat.side_effect = delayed_response
+    cost_tracker = SignallingCostTracker()
+    config = Config.from_env(values, load_dotenv_file=False)
+    providers = _providers(
+        config, openai_client, cohere_client, cost_tracker=cost_tracker
+    )
+    summarizer = AsyncNewsSummarizer(
+        config, news_api=Mock(spec=NewsAPI), llm_providers=providers
+    )
+
+    async def run_batch() -> list[dict[str, object]]:
+        task = asyncio.create_task(
+            summarizer.process_articles_async(
+                [_article("One"), _article("Two"), _article("Three")],
+                max_concurrent=2,
+            )
+        )
+        assert await asyncio.to_thread(request_started.wait, 3)
+        assert await asyncio.to_thread(rejected.wait, 3)
+        release_request.set()
+        return await task
+
+    results = asyncio.run(run_batch())
+
+    assert len(results) == 1
+    assert summarizer.budget_blocked is True
+    assert summarizer.generate_report(results)["articles_failed"] == 2
+    assert openai_client.chat.completions.create.call_count == 2
+    cohere_client.chat.assert_called_once()
+
+
+def test_async_empty_results_do_not_call_providers(
+    test_config: Config,
+) -> None:
+    openai_client, cohere_client = Mock(), Mock()
+    providers = _providers(test_config, openai_client, cohere_client)
+    summarizer = AsyncNewsSummarizer(
+        test_config, news_api=Mock(spec=NewsAPI), llm_providers=providers
+    )
+
+    results = asyncio.run(summarizer.process_articles_async([]))
+
+    assert results == []
+    assert summarizer.articles_retrieved == 0
+    assert summarizer.failures == []
+    openai_client.chat.completions.create.assert_not_called()
+    cohere_client.chat.assert_not_called()
+
+
+def test_async_run_fetches_news_on_a_worker_thread(test_config: Config) -> None:
+    caller_thread = threading.get_ident()
+    fetch_threads: list[int] = []
+    news_api = Mock(spec=NewsAPI)
+
+    def fetch(**_: object) -> list[dict[str, str]]:
+        fetch_threads.append(threading.get_ident())
+        return []
+
+    news_api.fetch_top_headlines.side_effect = fetch
+    summarizer = AsyncNewsSummarizer(
+        test_config,
+        news_api=news_api,
+        llm_providers=_providers(test_config),
+    )
+
+    results = asyncio.run(
+        summarizer.run_async(
+            category="business", max_articles=2, max_concurrent=1
+        )
+    )
+
+    assert results == []
+    assert fetch_threads[0] != caller_thread
+    news_api.fetch_top_headlines.assert_called_once_with(
+        category="business", max_articles=2
+    )
+
+
+@pytest.mark.parametrize(
+    ("mode_input", "expected_mode"),
+    [("", "synchronous"), ("y", "asynchronous")],
+)
+def test_main_supports_sync_default_and_async_selection(
+    test_config: Config,
+    monkeypatch: pytest.MonkeyPatch,
+    mode_input: str,
+    expected_mode: str,
+) -> None:
+    monkeypatch.setattr(application.Config, "from_env", Mock(return_value=test_config))
+    input_values = iter(["technology", "3", mode_input])
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(input_values))
+    sync_summarizer = Mock()
+    sync_summarizer.run.return_value = [{"title": "offline result"}]
+    sync_summarizer.generate_report.return_value = {"failures": []}
+    async_summarizer = Mock()
+    async_summarizer.run_async = AsyncMock(return_value=[{"title": "offline result"}])
+    async_summarizer.generate_report.return_value = {"failures": []}
+    sync_constructor = Mock(return_value=sync_summarizer)
+    async_constructor = Mock(return_value=async_summarizer)
+    monkeypatch.setattr(application, "NewsSummarizer", sync_constructor)
+    monkeypatch.setattr(application, "AsyncNewsSummarizer", async_constructor)
+    printed: dict[str, object] = {}
+
+    def capture_run(
+        results: list[dict[str, object]],
+        report: dict[str, object],
+        **kwargs: object,
+    ) -> None:
+        printed.update(kwargs)
+
+    monkeypatch.setattr(application, "_print_run", capture_run)
+
+    assert application.main() == 0
+    assert printed["mode"] == expected_mode
+    assert isinstance(printed["duration_seconds"], float)
+    assert printed["duration_seconds"] >= 0
+    if expected_mode == "synchronous":
+        sync_constructor.assert_called_once_with(test_config)
+        sync_summarizer.run.assert_called_once_with(
+            category="technology", max_articles=3
+        )
+        async_constructor.assert_not_called()
+    else:
+        async_constructor.assert_called_once_with(test_config)
+        async_summarizer.run_async.assert_awaited_once_with(
+            category="technology", max_articles=3, max_concurrent=3
+        )
+        sync_constructor.assert_not_called()
 
 
 def test_end_to_end_processing_integrates_results_and_shared_usage(
@@ -731,15 +1081,16 @@ def test_provider_authentication_failure_stops_the_batch(
 def test_budget_interruption_stops_later_articles(
     dummy_environment: dict[str, str],
 ) -> None:
-    config = _config_with(dummy_environment, DAILY_BUDGET="0.0002")
+    config = _config_with(dummy_environment, DAILY_BUDGET="0.025")
     openai_client, cohere_client = Mock(), Mock()
     openai_client.chat.completions.create.side_effect = [
         _openai_response("First summary."),
         _openai_response("Second summary."),
+        _openai_response("Third summary."),
     ]
     cohere_client.chat.side_effect = [
-        _cohere_response(_sentiment_json()),
-        _cohere_response(_sentiment_json("neutral")),
+        _cohere_response(_sentiment_json(), billed_output_tokens=1024),
+        _cohere_response(_sentiment_json("neutral"), billed_output_tokens=1024),
     ]
     providers = _providers(config, openai_client, cohere_client)
     summarizer = NewsSummarizer(
@@ -756,5 +1107,5 @@ def test_budget_interruption_stops_later_articles(
     assert summarizer.budget_blocked is True
     assert summarizer.failures[0]["title"] == "Third"
     assert "budget" in summarizer.failures[0]["error"].lower()
-    assert openai_client.chat.completions.create.call_count == 2
+    assert openai_client.chat.completions.create.call_count == 3
     assert cohere_client.chat.call_count == 2

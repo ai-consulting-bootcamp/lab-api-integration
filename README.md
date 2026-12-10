@@ -1,46 +1,49 @@
 # Two brains, zero single point of failure
 
-A synchronous news summarizer for the Ironhack Day 9 API Integration lab. It retrieves headlines with NewsAPI, asks OpenAI to summarize the available article information, and uses Cohere for sentiment analysis and as the summary fallback.
+A Python news summarizer for the Ironhack Day 9 API Integration lab. It fetches top headlines from NewsAPI, summarizes the available article information with OpenAI, and uses Cohere for sentiment analysis and summary fallback.
+
+The application retains a synchronous default and adds an optional bounded asynchronous mode for processing several articles concurrently.
 
 ## Architecture
 
-`main.py` loads runtime configuration and collects the category and article count. `NewsSummarizer` retrieves articles through `NewsAPI`, sends a guarded summary prompt through `LLMProviders`, then analyzes the resulting summary with Cohere. One `LLMProviders` instance and its `CostTracker` are shared for the whole run.
+Both modes fetch the same NewsAPI fields and use one shared `LLMProviders` instance and `CostTracker` per run. OpenAI is the primary summarizer. Cohere replaces Anthropic as the summary fallback and sentiment provider. Each article is summarized before its sentiment is analyzed.
 
-OpenAI is the primary summarizer. Cohere replaces Anthropic from the original lab as the secondary provider and sentiment analyst. The fallback is used for appropriate transient provider failures; invalid credentials and permanently invalid requests are not retried. Cohere sentiment is requested as JSON and checked before it is included in the report.
+The asynchronous mode follows the course's thread-based `asyncio.to_thread` pattern. Synchronous SDK calls and rate-limit waits run in worker threads, while an `asyncio.Semaphore` bounds concurrent articles (three by default). Results and failures are reported in input order. Provider-specific locks protect request scheduling; the cost tracker uses a shared lock and reserves an estimated maximum request cost before admitting concurrent calls. Requests already in progress may still complete after the local safeguard blocks new work. This is a local estimate, not an externally enforced spending cap.
 
 ## Files
 
-| File | Purpose |
+| File or folder | Purpose |
 |---|---|
-| `config.py` | Loads and validates runtime settings without loading credentials at import time. |
-| `news_api.py` | Retrieves and normalizes NewsAPI top headlines. |
-| `llm_providers.py` | OpenAI and Cohere calls, retries, rate limits, fallback, usage and cost estimates. |
-| `summarizer.py` | Synchronous article orchestration and per-run result/failure aggregation. |
-| `main.py` | Interactive command-line application. |
-| `test_summarizer.py` | Offline tests using dummy values and mocked clients. |
-| `requirements.txt` | Required Python packages. |
-| `.env.example` | Environment-variable names and safe defaults, with blank credentials. |
-| `lab_proof.md` | Execution evidence, outputs, limitations and reflection placeholder. |
-| `instructions.md` | Original lab instructions. |
-| `rubric.md` | Original grading rubric. |
-| `COHERE-CHANGES.md` | Authoritative provider substitution instructions. |
+| `config.py` | Runtime environment loading and validation. |
+| `news_api.py` | NewsAPI headline retrieval and normalization. |
+| `llm_providers.py` | OpenAI and Cohere calls, bounded retries, rate limits, fallback, thread-safe usage and cost tracking. |
+| `summarizer.py` | Sequential and bounded concurrent article workflows. |
+| `main.py` | Interactive CLI for synchronous or asynchronous execution. |
+| `test_summarizer.py` | Offline tests with dummy configuration and mocked clients. |
+| `requirements.txt` | Runtime and test dependencies. |
+| `.env.example` | Credential variable names with empty values and safe defaults. |
+| `lab_proof.md` | Lab evidence, baseline results, test links, limitations, and reflection. |
+| `lab_summary.md` | Short project summary. |
+| `evidence/` | Original baseline, sync/async execution screenshots, and sanitized test evidence. |
+| `instructions.md`, `rubric.md` | Original course instructions and rubric. |
+| `COHERE-CHANGES.md` | Authoritative Cohere substitution notes. |
 
-## Setup
+## Setup and configuration
 
-Activate the existing Conda environment and install the project dependencies:
+Activate the existing Conda environment and install the project requirements:
 
 ```bash
 conda activate Day_1
 python -m pip install -r requirements.txt
 ```
 
-Create a private local `.env` from the template, then enter credentials locally:
+Create a private `.env` from the template in Git Bash, then enter credentials locally:
 
 ```bash
 cp .env.example .env
 ```
 
-The application reads `OPENAI_API_KEY`, `COHERE_API_KEY`, and `NEWS_API_KEY` at runtime. The template also documents `ENVIRONMENT`, `MAX_RETRIES`, `REQUEST_TIMEOUT`, and `DAILY_BUDGET`. `.gitignore` excludes `.env` and allows `.env.example` to be tracked. Never put actual credentials in the template or source files.
+At runtime, the application reads `OPENAI_API_KEY`, `COHERE_API_KEY`, and `NEWS_API_KEY`. The template also sets `ENVIRONMENT`, `MAX_RETRIES`, `REQUEST_TIMEOUT`, and `DAILY_BUDGET`. `.gitignore` excludes `.env` while allowing `.env.example` to be tracked. Never put real credentials in source files or the template.
 
 ## Run the application
 
@@ -48,29 +51,20 @@ The application reads `OPENAI_API_KEY`, `COHERE_API_KEY`, and `NEWS_API_KEY` at 
 python main.py
 ```
 
-Enter a category (`technology`, `business`, `health`, or `general`) and an article count from 1 to 10. For the verified first run, enter `technology` and `3`.
+Enter a category (`technology`, `business`, `health`, or `general`), an article count from 1 to 10, then answer `y` or `n` to the async prompt. Press Enter to retain the synchronous default. The prompt also accepts `sync` or `async`. The report identifies the mode, article results and providers, token usage, estimated costs, failures, and elapsed processing time.
 
-The report displays each article’s title, source, publication date, URL, summary provider, summary, sentiment, model-reported confidence, emotional tone, token usage and estimated production cost. It then reports retrieved, successful and failed article counts, run-wide token totals, and aggregate cost.
-
-## Run automated tests
+For a three-article comparison in Git Bash, run the program once in each mode with the same settings:
 
 ```bash
-python -m pytest -q
+printf 'technology\n3\nn\n' | python main.py
+printf 'technology\n3\ny\n' | python main.py
 ```
 
-The test module disables python-dotenv and passes explicit dummy configuration. Provider and NewsAPI clients are mocked, so the tests do not read `.env` or send requests.
+Each invocation retrieves current NewsAPI results independently, so it may not process the same article set. The owner-reported live comparisons below use the same reported titles and URLs, though full article fields were not compared.
 
-## Reliability and cost tracking
+## Original synchronous baseline (preserved)
 
-- OpenAI uses `gpt-4o-mini`; Cohere uses `command-a-03-2025` and `ClientV2`.
-- Provider calls use the configured timeout and per-provider rate limits. SDK retries are disabled so bounded retries use `MAX_RETRIES` without multiplying SDK retry behavior.
-- Provider-reported token usage is preferred. When usage is absent, local tiktoken or character-based counts are marked as estimates. Cohere `billed_units` are used for its cost calculation when available.
-- Costs use the course’s per-token production pricing assumptions. They are estimates, not actual trial-account charges. If a model has no pricing entry, the cost is shown as unavailable rather than zero.
-- The budget safeguard and rate-limit state are held in memory for this run. They do not persist across runs or processes, and the budget setting is not an externally enforced spending cap.
-
-## Verified example results
-
-The project owner manually ran `python main.py` with category `technology` and count `3`. The application exited with code `0`.
+The project owner manually ran the synchronous application with category `technology` and count `3`. The run exited with code `0`; three articles were retrieved and processed with no failures.
 
 | Article | Source | Summary provider | Sentiment | Confidence | Tone | Estimated cost |
 |---|---|---|---|---:|---|---:|
@@ -78,25 +72,48 @@ The project owner manually ran `python main.py` with category `technology` and c
 | Update to the Warhammer 40,000 rules site | Warhammer Community | OpenAI | neutral | 85% | informative | $0.00067375 |
 | The best games of 2026, picked by NPR's staff | NPR | OpenAI | positive | 85% | enthusiastic | $0.00069510 |
 
-All three articles were retrieved and processed; none failed. The run made six LLM requests and used 2,672 input tokens and 227 output tokens, all provider-reported. The estimated production cost was **$0.00202845**: OpenAI **$0.00016845** and Cohere **$0.00186000**. Confidence values are model-reported assessments, not calibrated probabilities.
+The six LLM requests reported 2,672 input tokens and 227 output tokens. Estimated production cost was **$0.00202845**: OpenAI **$0.00016845** and Cohere **$0.00186000**. These are provider-usage-based production price estimates, not trial-account charges. Confidence values are model-reported and are not calibrated probabilities.
 
-Separate owner-run live tests also succeeded: NewsAPI retrieved three US technology articles; OpenAI returned a one-sentence summary with 28 input and 14 output tokens; Cohere returned sentiment with 661 input and 36 output tokens; and a direct Cohere summary used 512 input and 16 output tokens. The individual provider test cost estimates were $0.0000126, $0.000585, and $0.0001725 respectively. The authenticated outputs are owner-reported; no live calls were made as part of this documentation update.
+This is the original live screenshot evidence at [evidence/live_execution.png](evidence/live_execution.png). The later paired runs below are a separate comparison.
 
-The automated suite passed **28 tests**. Mocked tests exercise transient fallback and both-provider failure. No real provider outage was induced.
+## Live performance evidence
 
-## Known limitations
+There were two separate authenticated live comparisons. The first is documented from the original owner-supplied terminal output; the second is visible in the execution screenshots. Each used `technology`, three articles, and six LLM requests per mode. Both comparisons reported the same titles and URLs in the same order.
 
-- NewsAPI can return partial article content or excerpts. Summaries should be checked against original sources when factual fidelity matters.
-- Sentiment is applied to the generated summary, not the full article, and its confidence score is not statistically calibrated.
-- Production-price estimates can differ from actual provider charges; Cohere usage tokens and billed units can differ.
-- The budget tracker and rate limiter are in-memory and per run/client instance. The budget is not a hard spending cap.
-- Fallback was verified with mocked failures, not a real outage. Cohere is still required for sentiment, and NewsAPI is still required for retrieval.
-- Async processing and the other advanced challenges were excluded because the rubric marks them optional.
+| Evidence set | Mode | Input / output tokens | Total tokens | Estimated production cost | Duration |
+|---|---|---:|---:|---:|---:|
+| First comparison: supplied terminal output | Synchronous | 2,689 / 267 | 2,956 | $0.00215840 | 11.61 s |
+| First comparison: supplied terminal output | Asynchronous | 2,681 / 258 | 2,939 | $0.00213300 | 8.52 s |
+| Second comparison: [sync screenshot](evidence/sync_execution.png) | Synchronous | 2,684 / 262 | 2,946 | $0.00214290 | 9.16 s |
+| Second comparison: [async screenshot](evidence/async_execution.png) | Asynchronous | 2,664 / 242 | 2,906 | $0.00208090 | 8.72 s |
 
-## Assignment and submission links
+Async was faster in both observed comparisons: 3.09 seconds (26.6%; about 1.36x speedup) in the first, and 0.44 seconds (about 4.8%; about 1.05x) in the second. Averaging the two durations per mode gives 10.385 seconds synchronous and 8.620 seconds asynchronous, an approximately 17.0% reduction. This is a descriptive average of two comparisons, not a general benchmark; the size of the observed benefit varied. Estimated costs differed by $0.00002540 in the first comparison and $0.00006200 in the second, so the results do not show that concurrency inherently lowers token use or operational cost. The application's estimated input and output token fields were zero in both comparisons; the nonzero token totals shown above were provider-reported. Costs are production-price estimates.
 
-- [Original lab instructions](instructions.md)
+The three reported articles were "I Went To A 'Parents Should Know Before You Buy GTA 6' Talk This Weekend" (Kotaku), "Critical ASP.NET NemesIIS Flaw Draws Exploitation Attempts Just Hours After Disclosure" (The Hacker News), and "EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details" (Insider Gaming). Their full retrieved fields were not compared independently, despite matching reported titles and URLs.
+
+In the first comparison, the second article was neutral/informative synchronously and negative/concerned asynchronously, both at 85% model-reported confidence; the other two were neutral in both modes. In the second comparison, the second article was neutral/informative in both modes, also at 85%; the first was neutral and the third positive in both modes. Summaries and sentiment vary across executions. These observations do not establish that asynchronous processing caused the sentiment difference. Confidence is not calibrated. The [original synchronous baseline screenshot](evidence/live_execution.png) remains preserved separately.
+
+## Automated tests
+
+Tests run in `Day_1` with dotenv loading disabled, explicit dummy settings, and mocked NewsAPI and LLM clients. The complete suite now includes the 28 baseline tests plus asynchronous coverage for worker-thread retrieval, overlap, concurrency limits, shared rate limits and cost tracking, fallback, partial article failure, budget interruption, empty results, ordering, and CLI mode selection.
+
+The final expanded suite passed **38 tests**; its result is recorded in [sanitized pytest output](evidence/pytest_output.txt). The [current pytest screenshot](evidence/pytest_results.png) also shows all 38 passing tests. The original synchronous baseline screenshot is preserved at [evidence/live_execution.png](evidence/live_execution.png).
+
+## Cost and reliability notes
+
+- OpenAI uses `gpt-4o-mini`; Cohere uses `command-a-03-2025` and `ClientV2`.
+- SDK retries are disabled; the integration applies bounded retries using `MAX_RETRIES` and sanitizes provider errors.
+- Provider-reported token use is preferred. Local token counts are labelled estimates; Cohere billed units are used for cost when available.
+- Rate-limit state and cost tracking are shared safely across worker threads. The concurrent budget safeguard reserves estimated request cost before dispatch, but token use can differ from estimates and already-running requests may complete.
+- Budget and rate-limit state exist only for the current process. They do not persist across runs, and the budget is not a hard provider-side cap.
+- NewsAPI may return only excerpts. Sentiment is generated from the summary, not the complete article, and model-reported confidence is not calibrated.
+- The comparison uses two observations per mode. More repeated runs with captured, equivalent article content would be needed for a stronger performance conclusion.
+- Concurrency can lower measured latency without necessarily lowering operational cost or improving output consistency.
+
+## Project links
+
+- [Lab proof and execution evidence](lab_proof.md)
+- [Short lab summary](lab_summary.md)
+- [Course instructions](instructions.md)
 - [Grading rubric](rubric.md)
 - [Cohere substitution notes](COHERE-CHANGES.md)
-
-The original submission workflow is to fork the lab repository, keep the repository scoped to this lab, and open a pull request after review. Never stage or submit actual credential files.

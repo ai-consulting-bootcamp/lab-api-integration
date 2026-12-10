@@ -1,5 +1,6 @@
-"""Synchronous news summarization and sentiment orchestration."""
+"""Synchronous and bounded asynchronous news summarization orchestration."""
 
+import asyncio
 from collections.abc import Iterable, Mapping
 import json
 from typing import Any
@@ -203,3 +204,105 @@ class NewsSummarizer:
             "cost_unavailable": usage["has_unpriced_requests"],
             "cost_note": usage["cost_note"],
         }
+
+
+class AsyncNewsSummarizer(NewsSummarizer):
+    """Concurrent article orchestration using threads for synchronous clients.
+
+    Each article still runs summary generation before sentiment analysis. The
+    provider clients and shared tracker remain synchronous, so the complete
+    per-article pipeline runs via ``asyncio.to_thread`` rather than blocking
+    the event loop.
+    """
+
+    async def run_async(
+        self,
+        category: str = "technology",
+        max_articles: int = 5,
+        *,
+        max_concurrent: int = 3,
+    ) -> list[dict[str, Any]]:
+        """Fetch news off the event loop, then process articles concurrently."""
+        articles = await asyncio.to_thread(
+            self.news_api.fetch_top_headlines,
+            category=category,
+            max_articles=max_articles,
+        )
+        return await self.process_articles_async(
+            articles, max_concurrent=max_concurrent
+        )
+
+    async def summarize_article_async(
+        self, article: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        """Run the existing sequential summary-then-sentiment flow in a worker."""
+        return await asyncio.to_thread(self.summarize_article, article)
+
+    async def process_articles_async(
+        self,
+        articles: Iterable[Mapping[str, Any]],
+        *,
+        max_concurrent: int = 3,
+    ) -> list[dict[str, Any]]:
+        """Process a batch with bounded concurrency and stable output ordering."""
+        if (
+            isinstance(max_concurrent, bool)
+            or not isinstance(max_concurrent, int)
+            or not 1 <= max_concurrent <= 10
+        ):
+            raise ValueError("max_concurrent must be an integer from 1 to 10.")
+
+        article_batch = list(articles)
+        self.articles_retrieved = len(article_batch)
+        self.failures = []
+        self.budget_blocked = False
+        self.provider_access_blocked = False
+        if not article_batch:
+            return []
+
+        semaphore = asyncio.Semaphore(max_concurrent)
+        stop_reason: dict[str, Exception | None] = {"error": None}
+
+        async def process_one(article: Mapping[str, Any]) -> dict[str, Any]:
+            async with semaphore:
+                # Tasks waiting for capacity are not admitted after a budget or
+                # provider-access stop. Calls already running may still finish.
+                if stop_reason["error"] is not None:
+                    return {"skipped": True}
+                try:
+                    return {"result": await self.summarize_article_async(article)}
+                except BudgetLimitError as error:
+                    self.budget_blocked = True
+                    if stop_reason["error"] is None:
+                        stop_reason["error"] = error
+                    return {"error": error}
+                except ProviderAuthenticationError as error:
+                    self.provider_access_blocked = True
+                    if stop_reason["error"] is None:
+                        stop_reason["error"] = error
+                    return {"error": error}
+                except Exception as error:
+                    return {"error": error}
+
+        outcomes = await asyncio.gather(
+            *(process_one(article) for article in article_batch)
+        )
+        results: list[dict[str, Any]] = []
+        for article, outcome in zip(article_batch, outcomes):
+            if "result" in outcome:
+                results.append(outcome["result"])
+                continue
+
+            title = (
+                self._article_text(article, "title")
+                if isinstance(article, Mapping)
+                else ""
+            ) or "Untitled article"
+            error = outcome.get("error") or stop_reason["error"]
+            if error is None:
+                error = RuntimeError("Article processing did not produce a result.")
+            self.failures.append(
+                {"title": title, "error": self._safe_failure_message(error)}
+            )
+
+        return results

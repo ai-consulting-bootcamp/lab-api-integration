@@ -1,10 +1,12 @@
-"""Interactive synchronous entry point for the news summarizer."""
+"""Interactive synchronous and asynchronous entry point for the news summarizer."""
 
+import asyncio
+import time
 from typing import Any
 
 from config import Config, ConfigurationError
 from news_api import NewsAPIError
-from summarizer import NewsSummarizer
+from summarizer import AsyncNewsSummarizer, NewsSummarizer
 
 
 def _format_cost(value: float | None, unavailable: bool = False) -> str:
@@ -22,9 +24,16 @@ def _print_tokens(label: str, usage: dict[str, Any]) -> None:
     print(f"    Estimated cost: {_format_cost(usage['estimated_cost_usd'])}")
 
 
-def _print_run(results: list[dict[str, Any]], report: dict[str, Any]) -> None:
+def _print_run(
+    results: list[dict[str, Any]],
+    report: dict[str, Any],
+    *,
+    mode: str,
+    duration_seconds: float,
+) -> None:
     print("\nNEWS SUMMARY REPORT")
     print("=" * 72)
+    print(f"Execution mode: {mode}")
     if not results:
         print("No articles were processed successfully.")
 
@@ -74,15 +83,21 @@ def _print_run(results: list[dict[str, Any]], report: dict[str, Any]) -> None:
     )
     print(report["cost_note"])
     print("The local budget safeguard is per run and is not an external spending cap.")
+    print(
+        "Already-running requests may finish after the local budget safeguard "
+        "blocks additional work."
+    )
+    print(f"Total processing duration: {duration_seconds:.2f} seconds")
 
 
 def main() -> int:
-    """Load config, ask for inputs, fetch articles, and print the run report."""
+    """Load config, select an execution mode, and print the run report."""
     print("NEWS SUMMARIZER")
     print("Available categories: technology, business, health, general")
     try:
         category = input("News category [technology]: ").strip().lower() or "technology"
         count_text = input("Number of articles (1-10) [3]: ").strip() or "3"
+        mode_text = input("Use async processing? (y/N): ").strip().lower()
     except (EOFError, KeyboardInterrupt):
         print("Input cancelled.")
         return 130
@@ -98,6 +113,10 @@ def main() -> int:
     if not 1 <= article_count <= 10:
         print("Article count must be from 1 to 10.")
         return 2
+    if mode_text not in {"", "n", "no", "y", "yes", "sync", "async"}:
+        print("Choose y/n, sync, or async execution.")
+        return 2
+    mode = "async" if mode_text in {"y", "yes", "async"} else "sync"
 
     try:
         config = Config.from_env()
@@ -110,10 +129,24 @@ def main() -> int:
         print(f"Could not load configuration ({type(error).__name__}).")
         return 2
 
-    summarizer = NewsSummarizer(config)
-    print(f"\nFetching up to {article_count} {category} articles...")
+    summarizer: NewsSummarizer
+    if mode == "async":
+        summarizer = AsyncNewsSummarizer(config)
+    else:
+        summarizer = NewsSummarizer(config)
+    print(f"\nFetching up to {article_count} {category} articles ({mode})...")
+    started_at = time.monotonic()
     try:
-        results = summarizer.run(category=category, max_articles=article_count)
+        if mode == "async":
+            results = asyncio.run(
+                summarizer.run_async(
+                    category=category,
+                    max_articles=article_count,
+                    max_concurrent=3,
+                )
+            )
+        else:
+            results = summarizer.run(category=category, max_articles=article_count)
     except NewsAPIError as error:
         print(f"News retrieval failed: {error}")
         return 1
@@ -121,7 +154,13 @@ def main() -> int:
         print(f"News retrieval failed ({type(error).__name__}).")
         return 1
 
-    _print_run(results, summarizer.generate_report(results))
+    duration_seconds = time.monotonic() - started_at
+    _print_run(
+        results,
+        summarizer.generate_report(results),
+        mode="asynchronous" if mode == "async" else "synchronous",
+        duration_seconds=duration_seconds,
+    )
     return 0
 
 
