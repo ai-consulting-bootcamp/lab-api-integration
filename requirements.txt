@@ -1,0 +1,8 @@
+openai
+cohere>=5.15.0
+python-dotenv
+requests
+pydantic
+pytest
+aiohttp>=3.9.0
+tiktoken>=0.5.0
