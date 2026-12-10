@@ -1,21 +1,38 @@
-# Two brains, zero single point of failure
+# News Summarizer: two AI providers, one fallback
 
-This repository contains everything you need for this lab.
+## What it does
+It fetches top news headlines from NewsAPI. OpenAI (gpt-4o-mini) writes a 2 to 3 sentence summary. Cohere (command-a-03-2025) analyzes the sentiment. If OpenAI fails, Cohere writes the summary too. It tracks the cost of every request and stops at a daily budget.
 
-## Files
+## Setup
+1. Python 3.10 or newer.
+2. `python3 -m pip install -r requirements.txt`
+3. Copy `.env.example` to `.env` and add your keys: `OPENAI_API_KEY`, `COHERE_API_KEY`, `NEWS_API_KEY`. Never commit `.env`.
+4. Check the setup: `python3 config.py`
 
-- [`instructions.md`](./instructions.md) — the lab instructions
-- [`rubric.md`](./rubric.md) — how your submission is graded; this is what the AI reviewer checks your PR against
+## Run
+- App: `python3 main.py` (category, number of articles, async y/n)
+- Tests: `python3 -m pytest test_summarizer.py -v`
 
-## How to complete this lab
+## Example output
+Article: "EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details" (Insider Gaming)
+Summary: Insider Gaming has revealed exclusive details about Injustice 3, including early screenshots and a synopsis that outlines the game's direction.
+Sentiment: Positive (95% confidence), tone: excitement.
 
-1. **Fork** this repository.
-2. Do the work described in `instructions.md`, committing to your fork.
-3. Open a **pull request** back into this repository.
-4. You'll receive **AI feedback** on your PR based on `rubric.md`. Address any blocking feedback and push updates to the same PR.
+## Cost analysis
+One run with 3 articles: 6 requests, 2,522 tokens (2,153 input, 369 output), $0.0065. That is about $0.0022 per article, or about $1.08 for 500 articles a day at production prices. The default daily budget is $5.00 in `.env`. The Cohere trial key is free and limited to 20 chat calls per minute, so the app waits between calls. Token numbers come from the API replies, not from estimates.
 
-## Submission hygiene
+## Notes and limits
+- The async mode uses threads, not true async.
+- Cohere sentiment text contains markdown stars.
+- The fallback is tested with mocks. It was not triggered in a live run.
+- If NewsAPI sends empty fields, they become empty strings.
 
-- Keep this repository scoped to this lab only — no unrelated projects or personal files.
-- Use clear, descriptive filenames.
-- Remove secrets, API keys, and tokens before committing.
+## File map
+- `config.py`: loads and checks the keys and settings
+- `news_api.py`: fetches headlines from NewsAPI
+- `llm_providers.py`: OpenAI and Cohere calls, rate limits, cost tracker, fallback
+- `summarizer.py`: summary, sentiment and report
+- `main.py`: the interactive app
+- `test_summarizer.py`: 14 tests with mocks
+- `lab_proof.md`: lab proof
+- `pytest_results.png`, `main_run_before_fix.png`, `main_run_after_fix.png`: evidence
