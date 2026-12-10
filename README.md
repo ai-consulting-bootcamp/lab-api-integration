@@ -1,21 +1,20 @@
-# Two brains, zero single point of failure
+# Multi-Provider News Summarizer (OpenAI + Cohere)
 
-This repository contains everything you need for this lab.
+A resilient news aggregation and analysis pipeline that fetches top headlines via NewsAPI, summarizes articles with **OpenAI (`gpt-4o-mini`)**, analyzes sentiment with **Cohere (`command-a-03-2025`)**, and automatically falls back across providers if an API fails.
 
-## Files
+## Project Structure
 
-- [`instructions.md`](./instructions.md) — the lab instructions
-- [`rubric.md`](./rubric.md) — how your submission is graded; this is what the AI reviewer checks your PR against
-
-## How to complete this lab
-
-1. **Fork** this repository.
-2. Do the work described in `instructions.md`, committing to your fork.
-3. Open a **pull request** back into this repository.
-4. You'll receive **AI feedback** on your PR based on `rubric.md`. Address any blocking feedback and push updates to the same PR.
-
-## Submission hygiene
-
-- Keep this repository scoped to this lab only — no unrelated projects or personal files.
-- Use clear, descriptive filenames.
-- Remove secrets, API keys, and tokens before committing.
+```text
+news-summarizer/
+├── .env.example        # Environment variable template (safe to commit)
+├── .gitignore          # Excludes .env, caches, and logs
+├── requirements.txt    # Python dependencies
+├── config.py           # Environment loading, model settings, rate limits, validation
+├── news_api.py         # Rate-limited NewsAPI client with response normalization
+├── llm_providers.py    # OpenAI & Cohere clients, token/cost tracking, fallback logic
+├── summarizer.py       # Sync (NewsSummarizer) and async (AsyncNewsSummarizer) pipelines
+├── test_summarizer.py  # Pytest unit tests for config, APIs, fallback, and cost tracking
+├── main.py             # Interactive CLI entry point
+├── README.md           # Setup, usage, architecture, and cost notes
+├── lab_proof.md        # Lab evidence, run proof, and reflection
+└── screenshots/        # Pytest and main.py execution evidence
