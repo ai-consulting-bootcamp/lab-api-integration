@@ -1,0 +1,62 @@
+✓ Configuration validated for development environment
+Fetching news articles...
+✓ Fetched 2 articles from News API
+
+Processing 2 articles...
+
+Processing: EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Det...
+  → Summarizing with OpenAI...
+  ✗ OpenAI summarization failed: Error code: 401 - Incorrect API key provided: sk-broken. You can find your API key at https://platform.openai.com/account/api-keys.
+  → Falling back to Cohere for summary...
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: Update to the Warhammer 40,000 rules site - Warhammer Commun...
+  → Summarizing with OpenAI...
+  ✗ OpenAI summarization failed: Error code: 401 - Incorrect API key provided: sk-broken. You can find your API key at https://platform.openai.com/account/api-keys.
+  → Falling back to Cohere for summary...
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com | Published: 2026-12-09T10:42:05Z
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+   SUMMARY:
+   The highly anticipated *Injustice 3* has been leaked, with Insider Gaming revealing exclusive details about the game's story and direction, including the first screenshots. Speculation suggests the game could be unveiled at The Game Awards 2026, marking a significant development in the franchise's narrative and gameplay. The synopsis hints at a new chapter that builds upon the previous installments, promising an immersive experience for fans.
+
+   SENTIMENT:
+   - **Overall sentiment**: Positive  
+- **Confidence**: 95%  
+- **Key emotional tone**: Excitement  
+
+The text conveys enthusiasm about the leaked details of *Injustice 3*, highlighting anticipation for its unveiling and praising its narrative and gameplay advancements. The tone is optimistic and forward-looking, emphasizing fan engagement and immersion.
+
+   ----------------------------------------------------------------------------
+
+2. Update to the Warhammer 40,000 rules site - Warhammer Community
+   Source: Warhammer-community.com | Published: 2026-12-09T10:32:16Z
+   URL: https://www.warhammer-community.com/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site
+
+   SUMMARY:
+   The Warhammer Community has announced an update to the Warhammer 40,000 rules site, specifically regarding changes to the Munitorum Field Manual. This update is part of ongoing efforts to refine and improve the gameplay experience for Warhammer 40,000 players. Details about the specific changes to the manual were not provided in the announcement.
+
+   SENTIMENT:
+   Overall sentiment: Neutral (65% confidence). The text reports factual information about an update without expressing positive or negative opinions. Key emotional tone: Informative, as it focuses on conveying details about changes without emotional bias.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 4
+Total cost: $0.0048
+Total tokens: 857
+  Input: 508
+  Output: 349
+Average cost per request: $0.001190
+================================================================================

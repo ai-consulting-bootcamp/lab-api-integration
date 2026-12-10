@@ -1,0 +1,105 @@
+✓ Configuration validated for development environment
+================================================================================
+NEWS SUMMARIZER - Multi-Provider Edition
+================================================================================
+
+Enter news category (technology/business/health/general): How many articles to process? (1-10): Use async processing? (y/n): 
+Fetching 4 articles from category: health
+✓ Fetched 4 articles from News API
+
+Processing 4 articles concurrently...
+
+Processing: COVID surging across U.S.: What to know about new ‘perijove’...
+  → Summarizing with OpenAI...
+
+Processing: After 24 Years Together, My Husband Became Part Woman. Neith...
+  → Summarizing with OpenAI...
+
+Processing: Which Cancer Will We Beat Next? - Gizmodo...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: Man facing triple Alzheimer’s risk practices 5 key steps to ...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+  ✓ Sentiment analyzed
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. COVID surging across U.S.: What to know about new ‘perijove’ variant - The Seattle Times
+   Source: The Dallas Morning News | Published: 2026-12-09T13:40:12Z
+   URL: https://www.dallasnews.com/news/public-health/article/new-covid-variant-surge-22568522.php?utm_term=344578&#038;utm_medium=New%20COVID%20variant%20surges%20in%20Texas&#038;utm_source=pushly&#038;utm_content=28d063a8-80d3-4352-9ee8-0a8daf976b04&#038;utm_campaign=214177612
+
+   SUMMARY:
+   COVID-19 cases are rising in the U.S. due to the rapid spread of a new variant known as "perijove" (PJ.2.1), which was first identified in Canada in May and has since been detected in 18 countries. This variant is now responsible for approximately 20% of all COVID cases, marking it as the fastest-growing strain currently in circulation.
+
+   SENTIMENT:
+   **Overall sentiment:** Negative (65% confidence)  
+**Key emotional tone:** Concern  
+
+The text highlights a rising threat (COVID-19 cases and a new variant), emphasizing rapid spread and its dominance, which conveys worry and urgency. The absence of positive or neutral elements reinforces a negative sentiment.
+
+   ----------------------------------------------------------------------------
+
+2. After 24 Years Together, My Husband Became Part Woman. Neither Of Us Saw It Coming. - HuffPost
+   Source: HuffPost | Published: 2026-12-09T13:32:50Z
+   URL: https://www.huffpost.com/entry/husband-bone-marrow-transplant-female-dna-chimerism_n_6b171a38e4b0c02cc4ebf76c
+
+   SUMMARY:
+   The article discusses the author's unexpected journey alongside their husband, who underwent significant medical changes resulting in a transformation that included acquiring feminine DNA. After 24 years of marriage, the author reflects on how these changes have reshaped their relationship and perceptions, pointing to the unpredictable nature of life and identity.
+
+   SENTIMENT:
+   Overall sentiment: Neutral (65% confidence). The text presents a reflective and descriptive tone without explicit positive or negative judgment, focusing on the transformative and unpredictable nature of the experience. Key emotional tone: contemplative, with an underlying sense of acceptance and adaptability.
+
+   ----------------------------------------------------------------------------
+
+3. Which Cancer Will We Beat Next? - Gizmodo
+   Source: Gizmodo.com | Published: 2026-12-09T12:30:11Z
+   URL: https://gizmodo.com/which-cancer-will-we-beat-next-2000848752
+
+   SUMMARY:
+   The five-year survival rate for cancer has reached 70%, offering optimism that it will continue to improve. Despite being a leading global health threat, with approximately 10 million cancer-related deaths annually, advancements in treatment and early detection contribute to the rising survival rates. Researchers are hopeful that continued progress will lead to defeating more cancer types in the future.
+
+   SENTIMENT:
+   Overall sentiment: Positive (85% confidence). The text highlights progress and hope in cancer treatment, focusing on improved survival rates and future advancements, which conveys an optimistic outlook. Key emotional tone: Hopeful.
+
+   ----------------------------------------------------------------------------
+
+4. Man facing triple Alzheimer’s risk practices 5 key steps to protect brain - Fox News
+   Source: Fox News | Published: 2026-12-09T12:00:47Z
+   URL: https://www.foxnews.com/health/man-facing-triple-alzheimers-risk-practices-5-key-steps-protect-brain
+
+   SUMMARY:
+   Cedric Gousseau, who discovered he has a threefold risk of developing Alzheimer's disease through genetic testing, shares his daily brain health routine that includes essential practices like improving sleep and taking specific supplements. His approach emphasizes the importance of small, consistent habits that research suggests can reduce the risk of cognitive decline.
+
+   SENTIMENT:
+   - **Overall sentiment**: Positive (75% confidence)  
+- **Key emotional tone**: Hopeful and proactive.  
+
+The text highlights Cedric's constructive approach to managing his health risk, emphasizing empowerment and optimism through actionable steps, which conveys a positive and encouraging tone.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 8
+Total cost: $0.0044
+Total tokens: 1,552
+  Input: 1,002
+  Output: 550
+Average cost per request: $0.000552
+================================================================================
+
+✓ Processing complete!
