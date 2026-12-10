@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/adb/Documents/Ironhack/Week_2/Day_4/lab-api-integration/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/adb/Documents/Ironhack/Week_2/Day_4/lab-api-integration
+plugins: anyio-4.12.1
+collecting ... collected 11 items
+
+test_summarizer.py::TestCostTracker::test_track_request PASSED           [  9%]
+test_summarizer.py::TestCostTracker::test_get_summary PASSED             [ 18%]
+test_summarizer.py::TestCostTracker::test_budget_check PASSED            [ 27%]
+test_summarizer.py::TestTokenCounting::test_count_tokens PASSED          [ 36%]
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines PASSED         [ 45%]
+test_summarizer.py::TestNewsAPI::test_fetch_handles_network_error PASSED [ 54%]
+test_summarizer.py::TestLLMProviders::test_ask_openai PASSED             [ 63%]
+test_summarizer.py::TestLLMProviders::test_ask_cohere PASSED             [ 72%]
+test_summarizer.py::TestLLMProviders::test_fallback_to_cohere PASSED     [ 81%]
+test_summarizer.py::TestNewsSummarizer::test_initialization PASSED       [ 90%]
+test_summarizer.py::TestNewsSummarizer::test_summarize_article PASSED    [100%]
+
+============================== 11 passed in 0.80s ==============================

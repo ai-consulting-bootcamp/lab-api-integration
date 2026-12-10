@@ -1,0 +1,137 @@
+✓ Configuration validated for development environment
+================================================================================
+NEWS SUMMARIZER - Multi-Provider Edition (OpenAI + Cohere)
+================================================================================
+
+Enter news category (technology/business/health/general): How many articles to process? (1-10): Use async processing? (y/n): 
+Fetching 5 articles from category: technology
+✓ Fetched 5 articles from News API
+
+Processing 5 articles concurrently...
+
+Processing: EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Det...
+  → Summarizing with OpenAI...
+
+Processing: Update to the Warhammer 40,000 rules site - Warhammer Commun...
+  → Summarizing with OpenAI...
+
+Processing: The best games of 2026, picked by NPR's staff - NPR...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unau...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: Minecraft's 'Deep Freeze' Content Drop Adds Two Welcome Upda...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+  ✓ Sentiment analyzed
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com | Published: 2026-12-09T10:42:05Z
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+   SUMMARY:
+   A recent leak has unveiled the first details and screenshots of the highly anticipated Injustice 3, with Insider Gaming reporting on its storyline and new direction. The game's reveal is speculated to coincide with The Game Awards 2026, building excitement for fans of the franchise.
+
+   SENTIMENT:
+   Overall sentiment: Positive
+Confidence: 95%
+Key emotional tone: Excitement
+
+The text conveys a positive sentiment with a high level of confidence, as it hints at an upcoming reveal of a highly anticipated game, generating excitement among fans.
+
+   ----------------------------------------------------------------------------
+
+2. Update to the Warhammer 40,000 rules site - Warhammer Community
+   Source: Warhammer-community.com | Published: 2026-12-09T10:32:16Z
+   URL: https://www.warhammer-community.com/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site
+
+   SUMMARY:
+   The Warhammer Community has announced updates to the Munitorum Field Manual, which will alter the rules for Warhammer 40,000. This change aims to enhance gameplay experiences within the popular tabletop gaming universe. For further details, enthusiasts can visit the official Warhammer Community website.
+
+   SENTIMENT:
+   Overall Sentiment: Positive
+Confidence: 95%
+Key Emotional Tone: Anticipation and Excitement
+
+The text conveys a positive sentiment, expressing enthusiasm for the upcoming updates to the gaming rules, which are expected to improve the gameplay experience for fans of Warhammer 40,000.
+
+   ----------------------------------------------------------------------------
+
+3. The best games of 2026, picked by NPR's staff - NPR
+   Source: NPR | Published: 2026-12-09T10:00:00Z
+   URL: https://www.npr.org/2026/12/09/nx-s1-6047514/best-games-2026-npr-gta-zelda
+
+   SUMMARY:
+   NPR staff highlights their favorite games from 2026, a year largely dominated by the release of Grand Theft Auto VI, which set records and is poised to become one of the most profitable entertainment products ever. Despite GTA VI's significant impact on the industry, the article also celebrates other noteworthy titles that defined the gaming landscape in 2026.
+
+   SENTIMENT:
+   Overall Sentiment: Positive
+Confidence: 95%
+Key Emotional Tone: Enthusiasm
+
+The text expresses a positive sentiment, highlighting the excitement and celebration of the gaming industry's achievements in 2026, with a particular focus on the record-breaking success of Grand Theft Auto VI.
+
+   ----------------------------------------------------------------------------
+
+4. IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unauthenticated RCE on IIS Servers - The Hacker News
+   Source: Internet | Published: 2026-12-09T07:04:00Z
+   URL: https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html
+
+   SUMMARY:
+   Researchers have discovered a vulnerability labeled IIS2Bleed (CVE-2026-145705) in Windows that could lead to unauthenticated remote code execution on IIS servers. This flaw, rated 7.5, involves a memory leak that can expose ASP.NET keys under specific conditions. Microsoft has released a patch to address this security issue.
+
+   SENTIMENT:
+   Overall sentiment: Neutral.
+Confidence: 90%.
+Key emotional tone: Informative. 
+
+The text conveys a factual report of a discovered vulnerability and the subsequent security patch, maintaining a neutral and informative tone without expressing any strong emotions.
+
+   ----------------------------------------------------------------------------
+
+5. Minecraft's 'Deep Freeze' Content Drop Adds Two Welcome Updates On Switch 2 - Nintendo Life
+   Source: Nintendo Life | Published: 2026-12-09T06:55:00Z
+   URL: https://www.nintendolife.com/news/2026/12/minecrafts-deep-freeze-content-drop-adds-two-welcome-updates-on-switch-2
+
+   SUMMARY:
+   The recent 'Deep Freeze' content update for Minecraft introduces two significant features for the Switch 2: a new Mouse Mode for enhanced control and increased storage capacity for world data. The update also includes a new icy biome, ice caves, enhancing the gameplay experience as the holiday season approaches.
+
+   SENTIMENT:
+   Overall Sentiment: Positive
+Confidence: 95%
+Key Emotional Tone: Enthusiasm
+
+The text expresses excitement about the new Minecraft update, highlighting its positive impact on gameplay and the holiday season. The mention of enhanced features and a new biome contributes to a generally positive sentiment.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 10
+Total cost: $0.0005
+Total tokens: 1,682
+  Input: 1,091
+  Output: 591
+Average cost per request: $0.000052
+================================================================================
+
+✓ Processing complete!
