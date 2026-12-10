@@ -1,0 +1,115 @@
+✓ Configuration validated for development environment
+================================================================================
+NEWS SUMMARIZER - Multi-Provider Edition (OpenAI + Cohere)
+================================================================================
+
+Enter news category (technology/business/health/general): How many articles to process? (1-10): Use async processing? (y/n): 
+Fetching 4 articles from category: technology
+✓ Fetched 4 articles from News API
+
+Processing 4 articles...
+
+Processing: EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Det...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: Update to the Warhammer 40,000 rules site - Warhammer Commun...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: The best games of 2026, picked by NPR's staff - NPR...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unau...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com | Published: 2026-12-09T10:42:05Z
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+   SUMMARY:
+   Insider Gaming has revealed the first details and story synopsis for the anticipated Injustice 3, along with exclusive screenshots. The game is expected to be showcased at The Game Awards 2026, generating excitement among fans eager for insights into its direction and plot.
+
+   SENTIMENT:
+   Overall Sentiment: Positive
+Confidence: 95%
+Key Emotional Tone: Excitement
+
+The text conveys a positive sentiment with a high level of confidence, as it announces the reveal of highly anticipated details for the upcoming game, generating excitement among fans.
+
+   ----------------------------------------------------------------------------
+
+2. Update to the Warhammer 40,000 rules site - Warhammer Community
+   Source: Warhammer-community.com | Published: 2026-12-09T10:32:16Z
+   URL: https://www.warhammer-community.com/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site
+
+   SUMMARY:
+   The Warhammer Community has announced updates to the Munitorum Field Manual, which includes changes to the Warhammer 40,000 rules. This revision is part of ongoing efforts by Games Workshop to enhance game balance and player experience. Additional details and specific changes will be provided in the updated manual.
+
+   SENTIMENT:
+   Overall Sentiment: Positive
+Confidence: 95%
+Key Emotional Tone: Anticipation and Optimism
+
+The text conveys a positive sentiment, expressing excitement about the upcoming updates to enhance the gaming experience. The anticipation for the revised manual and its potential improvements is a key emotional tone.
+
+   ----------------------------------------------------------------------------
+
+3. The best games of 2026, picked by NPR's staff - NPR
+   Source: NPR | Published: 2026-12-09T10:00:00Z
+   URL: https://www.npr.org/2026/12/09/nx-s1-6047514/best-games-2026-npr-gta-zelda
+
+   SUMMARY:
+   In a roundup by NPR staff, the standout video games of 2026 are highlighted, with Grand Theft Auto VI recognized for its record-breaking impact on the gaming industry and its potential to become the most profitable entertainment product ever. The article reflects on the diverse gaming landscape of the year, showcasing titles that captured attention before GTA VI's monumental release.
+
+   SENTIMENT:
+   Overall sentiment: Positive
+Confidence: 95%
+Key emotional tone: Enthusiasm and admiration.
+
+The text highlights the positive impact and recognition of Grand Theft Auto VI, creating a generally upbeat and excited tone, with a focus on the game's success and its place in the gaming industry.
+
+   ----------------------------------------------------------------------------
+
+4. IIS2Bleed: Researchers Turn 7.5-Rated Windows Flaw Into Unauthenticated RCE on IIS Servers - The Hacker News
+   Source: Internet | Published: 2026-12-09T07:04:00Z
+   URL: https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html
+
+   SUMMARY:
+   Researchers have discovered that a 7.5-rated vulnerability in Windows, known as IIS2Bleed (CVE-2026-145705), can be exploited to achieve unauthenticated remote code execution on IIS servers. This flaw involves a memory leak that may reveal ASP.NET keys, allowing attackers to execute code under specific conditions. Microsoft has released a patch to address this security issue.
+
+   SENTIMENT:
+   Overall Sentiment: Neutral
+Confidence: 90%
+Key Emotional Tone: Informative
+
+The text conveys a neutral sentiment, focusing on the discovery and subsequent mitigation of a critical vulnerability, with an emphasis on the informative nature of the research findings and Microsoft's prompt action to release a patch.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 8
+Total cost: $0.0004
+Total tokens: 1,384
+  Input: 891
+  Output: 493
+Average cost per request: $0.000054
+================================================================================
+
+✓ Processing complete!
