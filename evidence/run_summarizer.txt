@@ -1,0 +1,60 @@
+✓ Configuration validated for development environment
+Fetching news articles...
+✓ Fetched 2 articles from News API
+
+Processing 2 articles...
+
+Processing: EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Det...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+Processing: Update to the Warhammer 40,000 rules site - Warhammer Commun...
+  → Summarizing with OpenAI...
+  ✓ Summary generated
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com | Published: 2026-12-09T10:42:05Z
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+   SUMMARY:
+   An exclusive report from Insider Gaming reveals that details and screenshots of the long-anticipated Injustice 3 have emerged, including insights into the game's story and direction. Speculation suggests that the game may be showcased at The Game Awards in 2026, generating excitement among fans of the franchise.
+
+   SENTIMENT:
+   Overall sentiment: **Positive**  
+Confidence: **95%**  
+Key emotional tone: **Excitement**  
+
+The text conveys enthusiasm about the leaked details of *Injustice 3* and anticipation for its potential reveal, highlighting fan excitement and positive speculation.
+
+   ----------------------------------------------------------------------------
+
+2. Update to the Warhammer 40,000 rules site - Warhammer Community
+   Source: Warhammer-community.com | Published: 2026-12-09T10:32:16Z
+   URL: https://www.warhammer-community.com/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site
+
+   SUMMARY:
+   The Warhammer Community has announced updates to the Munitorum Field Manual, which will introduce changes to the existing rules for Warhammer 40,000. The revisions aim to enhance gameplay and balance within the game. Further details on the specific updates will be provided, reflecting Games Workshop's ongoing commitment to improving the gaming experience.
+
+   SENTIMENT:
+   Overall sentiment: Positive (85% confidence). The text conveys optimism about the updates, emphasizing improvements and commitment to enhancing the gaming experience. Key emotional tone: Hopeful and appreciative.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 4
+Total cost: $0.0019
+Total tokens: 711
+  Input: 470
+  Output: 241
+Average cost per request: $0.000479
+================================================================================
