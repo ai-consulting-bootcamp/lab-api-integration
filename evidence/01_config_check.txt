@@ -1,0 +1,15 @@
+# Checkpoint 1 - configuration validation
+# Command: python config.py
+# First attempt (before ANTHROPIC_API_KEY and NEWS_API_KEY were saved in .env):
+
+Traceback (most recent call last):
+  File "/Users/marianamalpartida/lab-api-integration/config.py", line 63, in <module>
+    Config.validate()
+  File "/Users/marianamalpartida/lab-api-integration/config.py", line 57, in validate
+    raise ValueError(f"Missing required configuration: {', '.join(missing)}")
+ValueError: Missing required configuration: ANTHROPIC_API_KEY, NEWS_API_KEY
+
+# Second attempt (after saving both keys in .env):
+
+(bootcamp-env) % python config.py
+✓ Configuration validated for development environment
