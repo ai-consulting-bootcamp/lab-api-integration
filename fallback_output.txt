@@ -1,0 +1,49 @@
+================================================================================
+NEWS SUMMARIZER - Multi-Provider Edition
+================================================================================
+✓ Configuration validated for development environment
+
+Enter news category (technology/business/health/general): How many articles to process? (1-10): Use async processing? (y/n): 
+Fetching 1 articles from category: technology
+✓ Fetched 1 articles from News API
+
+Processing 1 articles...
+
+Processing: EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Det...
+  → Summarizing with OpenAI...
+  ✗ OpenAI summarization failed: Error code: 404 - The model `not-a-real-model` does not exist or you do not have access to it.
+  → Falling back to Cohere for summary...
+  → Analyzing sentiment with Cohere...
+  ✓ Sentiment analyzed
+
+================================================================================
+NEWS SUMMARY REPORT
+================================================================================
+
+1. EXCLUSIVE: Injustice 3 Story Synopsis Reveals First Game Details - Insider Gaming
+   Source: Insider-gaming.com | Published: 2026-12-09T10:42:05Z
+   URL: https://insider-gaming.com/exclusive-injustice-3-story-synopsis-reveals-first-game-details/
+
+   SUMMARY:
+   Insider Gaming has obtained the first story synopsis and screenshots for the long‑awaited Injustice 3, revealing the sequel’s narrative direction and early gameplay details. The leak follows rumors that the game could debut at The Game Awards 2026, giving fans a first look at what to expect from the new installment.
+
+   SENTIMENT:
+   **Overall sentiment:** Neutral‑to‑positive.  
+**Confidence:** 80 %.  
+**Key emotional tone:** Anticipatory and excited, highlighting the buzz around the upcoming Injustice 3 reveal.
+
+   ----------------------------------------------------------------------------
+
+================================================================================
+COST SUMMARY
+================================================================================
+Total requests: 2
+Total cost: $0.0000
+Total tokens: 667
+  Input: 262
+  Output: 405
+Average cost per request: $0.000000
+Daily budget: $5.00
+================================================================================
+
+✓ Processing complete!

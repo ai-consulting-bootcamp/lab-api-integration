@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.0.3, pluggy-1.6.0 -- /opt/anaconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/seema.homkar/Downloads/IronhackAssignments/Week2/Day4/lab-api-integration
+plugins: anyio-4.12.1
+collecting ... collected 29 items
+
+test_summarizer.py::TestConfig::test_validate_passes_when_all_keys_present PASSED [  3%]
+test_summarizer.py::TestConfig::test_validate_names_every_missing_key PASSED [  6%]
+test_summarizer.py::TestCostTracker::test_track_request PASSED           [ 10%]
+test_summarizer.py::TestCostTracker::test_cost_matches_price_table PASSED [ 13%]
+test_summarizer.py::TestCostTracker::test_get_summary PASSED             [ 17%]
+test_summarizer.py::TestCostTracker::test_budget_check PASSED            [ 20%]
+test_summarizer.py::TestTokenCounting::test_count_tokens PASSED          [ 24%]
+test_summarizer.py::TestTokenCounting::test_count_tokens_of_empty_text PASSED [ 27%]
+test_summarizer.py::TestNewsAPI::test_fetch_top_headlines PASSED         [ 31%]
+test_summarizer.py::TestNewsAPI::test_null_fields_become_empty_strings PASSED [ 34%]
+test_summarizer.py::TestNewsAPI::test_network_error_returns_empty_list PASSED [ 37%]
+test_summarizer.py::TestNewsAPI::test_api_error_status_raises PASSED     [ 41%]
+test_summarizer.py::TestLLMProviders::test_ask_openai_returns_text_and_tracks_cost PASSED [ 44%]
+test_summarizer.py::TestLLMProviders::test_ask_cohere_returns_text_and_tracks_tokens PASSED [ 48%]
+test_summarizer.py::TestLLMProviders::test_cohere_thinking_parts_are_ignored PASSED [ 51%]
+test_summarizer.py::TestLLMProviders::test_openai_error_is_not_swallowed PASSED [ 55%]
+test_summarizer.py::TestLLMProviders::test_fallback_to_cohere_when_openai_fails PASSED [ 58%]
+test_summarizer.py::TestLLMProviders::test_fallback_to_openai_when_cohere_is_primary_and_fails PASSED [ 62%]
+test_summarizer.py::TestLLMProviders::test_all_providers_failed PASSED   [ 65%]
+test_summarizer.py::TestLLMProviders::test_budget_stops_requests PASSED  [ 68%]
+test_summarizer.py::TestNewsSummarizer::test_initialization PASSED       [ 72%]
+test_summarizer.py::TestNewsSummarizer::test_summarize_article PASSED    [ 75%]
+test_summarizer.py::TestNewsSummarizer::test_sentiment_receives_the_openai_summary PASSED [ 79%]
+test_summarizer.py::TestNewsSummarizer::test_cohere_writes_the_summary_when_openai_fails PASSED [ 82%]
+test_summarizer.py::TestNewsSummarizer::test_sentiment_failure_uses_placeholder PASSED [ 86%]
+test_summarizer.py::TestNewsSummarizer::test_article_with_missing_content_does_not_crash PASSED [ 89%]
+test_summarizer.py::TestNewsSummarizer::test_one_failed_article_does_not_stop_the_others PASSED [ 93%]
+test_summarizer.py::TestNewsSummarizer::test_generate_report_shows_articles_and_costs PASSED [ 96%]
+test_summarizer.py::TestAsyncSummarizer::test_processes_articles_concurrently_and_drops_failures PASSED [100%]
+
+=============================== warnings summary ===============================
+test_summarizer.py: 17 warnings
+  /opt/anaconda3/lib/python3.14/site-packages/cohere/client.py:43: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(method):
+
+test_summarizer.py: 34 warnings
+  /opt/anaconda3/lib/python3.14/site-packages/cohere/client.py:114: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 29 passed, 51 warnings in 0.96s ========================
