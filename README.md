@@ -149,7 +149,7 @@ pytest test_summarizer.py -v
 Actual terminal result:
 
 ```text
-8 passed in 4.27s
+8 passed in 2.95s
 ```
 
 All eight unit tests passed successfully using local calculations and mocked API responses.
@@ -158,24 +158,45 @@ Both summarizer.py and main.py also passed Python syntax verification.
 
 ## Example Output
 
-The following is an illustrative example of the expected application output, not a verified live execution result.
+The following results are from the successful live execution of the main application on 12 December 2026.
+
+### Application Input
+
+- News category: Technology
+- Number of articles: 3
+- Summarization provider: OpenAI
+- Sentiment analysis provider: Cohere
+
+### News Summary Report
+
+| Article                                               | Source              | Sentiment | Reported confidence |
+| ----------------------------------------------------- | ------------------- | --------- | ------------------- |
+| Hollow Knight: Silksong – Sea of Sorrow DLC           | Nintendo Everything | Positive  | 95%                 |
+| The minimalist phones are starting to figure it out   | The Verge           | Positive  | 85%                 |
+| Google starts rolling out major Android Auto redesign | 9to5Google          | Positive  | 85%                 |
+
+### Cost Summary
 
 ```text
-NEWS SUMMARY REPORT
+Total requests: 6
+Total cost: $0.0002
+Total tokens: 1,070
+   Input: 702
+   Output: 368
+Average cost per request: $0.000025
 
-1. Example News Article
-   Source: Example News Source
-
-   SUMMARY:
-   AI-generated article summary.
-
-   SENTIMENT:
-   Positive sentiment.
-
-COST SUMMARY
-Total requests: 2
-Total cost: Estimated API usage cost
+Processing complete!
 ```
+
+The sentiment confidence percentages are model-generated estimates and have not been independently validated.
+
+### Execution Evidence
+
+- [Application execution](evidence/main_app_execution.png)
+- [News summary report](evidence/main_app_report.png)
+- [Cost summary](evidence/main_app_cost_summary.png)
+- [Unit test results](evidence/pytest_results.png)
+- [Successful fallback test](evidence/fallback_test.png)
 
 ## Cost Tracking and Budget Management
 
@@ -191,14 +212,39 @@ The configured daily budget is USD 5.00.
 
 Cohere pricing is currently configured as a zero-cost placeholder for testing purposes. Actual provider pricing may differ.
 
+### Actual Application Run – 12 December 2026
+
+| Metric                             | Result     |
+| ---------------------------------- | ---------- |
+| News category                      | Technology |
+| Articles processed                 | 3          |
+| Total LLM requests                 | 6          |
+| Total tokens                       | 1,070      |
+| Input tokens                       | 702        |
+| Output tokens                      | 368        |
+| Total estimated cost               | $0.0002    |
+| Average estimated cost per request | $0.000025  |
+
+The application successfully processed three technology news articles using OpenAI for summarization and Cohere for sentiment analysis. The estimated processing cost remained below the configured daily budget of USD 5.00.
+
+These figures represent application-generated estimates, not actual provider billing.
+
+## Integration and Testing Results
+
+- The initial OpenAI 401 authentication error was resolved after receiving a new API key and updating the environment configuration.
+- OpenAI and Cohere API integration was successfully tested.
+- NewsAPI retrieval was successfully tested.
+- All eight automated unit tests passed in 2.95 seconds.
+- Full end-to-end integration testing was successful.
+- The main application successfully processed three technology news articles.
+- Automatic fallback to Cohere was verified by simulating an OpenAI failure.
+
 ## Known Limitations
 
-- Live OpenAI requests returned a 401 authentication error.
-- The standalone Cohere API test was successful.
-- NewsAPI retrieval was successfully tested.
-- All eight automated unit tests passed.
-- Full end-to-end live integration testing remains pending.
 - Optional asynchronous processing was not implemented.
+- Cohere pricing uses a zero-cost placeholder for testing purposes.
+- Reported API costs are estimates rather than actual billing figures.
+- The fallback test simulated a primary provider failure; not all possible failure scenarios were tested.
 
 ## Technologies Used
 
